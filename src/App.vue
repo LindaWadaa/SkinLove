@@ -2,15 +2,18 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import logo from './assets/logo.png'
 
+const web3FormsAccessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '6c168564-e5ee-44b6-9e16-ad8001321ddb'
+
 const cfg = {
   intro: 'Soins visage, corps & cheveux',
   about:
     'SkinLove Cosmetic réunit des soins simples et efficaces pour une peau saine et lumineuse. Prendre soin de soi, chaque jour, sans compromis.',
   address: 'Votre adresse, Tunisie',
-  phone: '+216 00 000 000',
-  whatsapp: '21600000000',
+  phone: '+216 26981973',
+  whatsapp: '21626981973',
+  email: 'skinlove.cosmetic22@gmail.com',
   instagram: 'https://www.instagram.com/skinlove_cosmetic/',
-  facebook: 'https://www.facebook.com/',
+  facebook: 'https://www.facebook.com/profile.php?id=61586202633435',
   tiktok: 'https://www.tiktok.com/',
   heroVideo: '/header.mp4',
 }
@@ -22,25 +25,26 @@ const cats = ref([
       { id: 2, name: 'Baume lèvres repulpant', price: 18, desc: 'Hydrate et repulpe les lèvres, effet gloss.' },
       { id: 3, name: 'Duo masques', price: 52, off: 16, desc: 'Deux masques pour une peau détoxifiée et apaisée.' },
       { id: 4, name: 'Brume visage', price: 24, desc: 'Fraîcheur instantanée et hydratation légère.' },
-      { id: 16, name: 'Shampooing brillance', price: 38, desc: 'Shampooing pour cheveux normaux à secs. Apporte une brillance miroir et aide à purifier les cheveux.', img: '/11.png' },
-      { id: 17, name: 'Spray anti-chute', price: 35, desc: 'Soin fortifiant pour des cheveux plus forts et plus sains.', img: '/44.png' },
-      { id: 18, name: 'Masque brillance', price: 40, desc: 'Masque nourrissant pour cheveux secs et abîmés. Aide à hydrater et à apporter de la brillance.', img: '/33.png' },
-      { id: 19, name: 'Sérum brillance', price: 38, desc: 'Sérum pour cheveux secs, ternes et frisottés. Apporte douceur et brillance.', img: '/22.png' },
+      { id: 16, name: 'Shampooing brillance', price: 20, desc: 'Nettoie délicatement les cheveux et le cuir chevelu tout en aidant à maintenir leur hydratation.', img: '/11.png' },
+      { id: 17, name: 'Lotion anti-chute', price: 45, desc: 'Aide à renforcer les cheveux et à réduire leur chute, tout en contribuant à maintenir un cuir chevelu sain.', img: '/44.png' },
+      { id: 18, name: 'Masque brillance', price: 26, desc: 'Masque hydratant et nourrissant qui aide à adoucir les cheveux, faciliter le démêlage et améliorer leur souplesse et leur brillance.', img: '/333.png' },
+      { id: 19, name: 'Sérum brillance', price: 30, desc: 'Lisse les cheveux, aide à réduire les frisottis et apporte douceur et brillance.', img: '/22.png' },
     ],
   },
   {
     id: 'routine-coup-eclat', title: 'Routine coup d’éclat',
     items: [
-      { id: 5, name: 'Nova Pamplemousse — Mousse nettoyante visage', price: 28, desc: 'Nettoie en douceur sans dessécher.', img: '/img1.png' },
-      { id: 1, name: 'Nova Glow — Sérum anti-taches', price: 45, desc: 'Sérum concentré pour un teint lumineux et unifié.', img: '/img4.png' },
-      { id: 6, name: 'Nova Radiance — Crème correctrice anti-taches', price: 36, desc: 'Hydratation fraîche pour peaux mixtes.', img: '/img3.png' },
-      { id: 8, name: 'Écran solaire anti-taches SPF 50+', price: 42, desc: 'Haute protection, fini invisible.', img: '/img2.png' },
+      { id: 5, name: 'Nova Pamplemousse — Mousse nettoyante visage', price: 38, desc: 'Nettoie en douceur sans dessécher.', img: '/img1.png' },
+      { id: 1, name: 'Nova Glow — Sérum anti-taches', price: 64, desc: 'Sérum concentré pour un teint lumineux et unifié.', img: '/img4.png' },
+      { id: 6, name: 'Nova Radiance — Crème correctrice anti-taches', price: 53, desc: 'Aide à améliorer l’apparence des taches pigmentaires et à unifier et illuminer le teint.', img: '/img3.png' },
+      { id: 8, name: 'Écran solaire anti-taches SPF 50+', price: 60, desc: 'Haute protection SPF 50+ UVA/UVB, texture légère et fini invisible.', img: '/img2.png' },
     ],
   },
   { id: 'packs', title: 'Packs', tag: '-20%', items: [
-    { id: 10, name: 'Routine coup d’éclat', price: 95, off: 20, desc: 'Nettoyant, sérum et crème pour illuminer.' },
+    { id: 10, name: 'Pack Skincare', price: 108, off: 50, freeShipping: true, desc: 'Pack skincare à moitié prix, avec livraison gratuite.', img: '/skincare2.png', gallery: ['/skincare2.png', '/skincare1.png'] },
     { id: 11, name: 'Routine anti-imperfections', price: 92, off: 19, desc: 'Une routine ciblée pour une peau nette.' },
-    { id: 12, name: 'Pack summer essentials', price: 110, off: 21, desc: 'Protection et fraîcheur pour l’été.', img: '/55.png' },
+    { id: 12, name: 'Pack Hair care — 4 produits', price: 84.7, off: 30, freeShipping: true, desc: '4 soins capillaires avec un chouchou et un dermaroller offerts. Livraison gratuite.', img: '/55.png', gallery: ['/55.png', '/1.png'] },
+    { id: 13, name: 'Pack routine cheveux essentiel — 3 produits', price: 60.8, off: 20, desc: 'Shampooing brillance, masque brillance et sérum brillance pour nettoyer, nourrir et faire briller les cheveux.', img: '/image.png', gallery: ['/image.png', '/Gemini_Generated_Image_vh1z25vh1z25vh1z.jpg'] },
   ] },
   { id: 'routine-brillance', title: 'Routine brillance', productIds: [16, 18, 19] },
   { id: 'soin-anti-chute', title: 'Soin anti-chute', productIds: [17] },
@@ -80,13 +84,78 @@ const navItems = [
   { label: 'Visage', href: '#routine-coup-eclat', categoryIds: ['routine-coup-eclat'] },
   { label: 'Cheveux', href: '#routine-brillance', categoryIds: ['packs', 'routine-brillance', 'soin-anti-chute'] },
 ]
+const navLabel = (label) => {
+  const labels = {
+    'Nouveautés': { en: 'New', ar: 'جديد' },
+    Packs: { en: 'Packs', ar: 'الباقات' },
+    Visage: { en: 'Face', ar: 'الوجه' },
+    Cheveux: { en: 'Hair', ar: 'الشعر' },
+  }
+  return siteLanguage.value === 'fr' ? label : labels[label]?.[siteLanguage.value] || label
+}
+const categoryLabel = (category) => {
+  if (!category) return ''
+  const labels = {
+    nouveautes: { en: 'New arrivals', ar: 'منتجات جديدة' },
+    'routine-coup-eclat': { en: 'Radiance routine', ar: 'روتين الإشراقة' },
+    packs: { en: 'Packs', ar: 'الباقات' },
+    'routine-brillance': { en: 'Shine routine', ar: 'روتين اللمعان' },
+    'soin-anti-chute': { en: 'Anti-hair loss care', ar: 'العناية المضادة لتساقط الشعر' },
+    promotions: { en: 'Promotions', ar: 'التخفيضات' },
+  }
+  return siteLanguage.value === 'fr' ? category.title : labels[category.id]?.[siteLanguage.value] || category.title
+}
+const localizedProductNames = {
+  en: {
+    1: 'Nova Glow — Anti-Dark Spot Serum', 2: 'Plumping Lip Balm', 3: 'Duo Face Masks', 4: 'Face Mist',
+    5: 'Nova Grapefruit — Facial Cleansing Foam', 6: 'Nova Radiance — Corrective Anti-Dark Spot Cream', 8: 'Anti-Dark Spot Sunscreen SPF 50+',
+    10: 'Skincare Pack', 11: 'Anti-Blemish Routine', 12: 'Hair Care Pack — 4 Products', 13: 'Essential Hair Care Routine — 3 Products',
+    16: 'Shine Shampoo', 17: 'Anti-Hair Loss Lotion', 18: 'Shine Hair Mask', 19: 'Shine Hair Serum',
+  },
+  ar: {
+    1: 'نوفا غلو — سيروم مضاد للبقع الداكنة', 2: 'بلسم شفاه ممتلئ', 3: 'ثنائي أقنعة الوجه', 4: 'رذاذ الوجه',
+    5: 'نوفا جريب فروت — رغوة تنظيف الوجه', 6: 'نوفا راديانس — كريم مصحح للبقع الداكنة', 8: 'واقي شمس مضاد للبقع SPF 50+',
+    10: 'باقة العناية بالبشرة', 11: 'روتين مضاد للشوائب', 12: 'باقة العناية بالشعر — 4 منتجات', 13: 'باقة العناية الأساسية بالشعر — 3 منتجات',
+    16: 'شامبو اللمعان', 17: 'مستحضر مضاد لتساقط الشعر', 18: 'قناع لمعان الشعر', 19: 'سيروم لمعان الشعر',
+  },
+}
+const productName = (product) => localizedProductNames[siteLanguage.value]?.[product.id] || product.name
+const localizedDescriptions = {
+  en: {
+    2: 'Hydrates and plumps the lips with a glossy finish.', 3: 'Two masks for refreshed and soothed skin.', 4: 'Instant freshness and lightweight hydration.',
+    8: 'High protection with an invisible finish.', 10: 'Skincare pack at 50% off with free delivery.', 11: 'A targeted routine for clearer-looking skin.',
+  },
+  ar: {
+    2: 'يرطب الشفاه ويمنحها مظهرًا ممتلئًا ولامعًا.', 3: 'قناعا وجه لبشرة منتعشة وهادئة.', 4: 'انتعاش فوري وترطيب خفيف.',
+    8: 'حماية عالية بلمسة غير مرئية.', 10: 'باقة عناية بالبشرة بخصم 50٪ مع توصيل مجاني.', 11: 'روتين مخصص لبشرة أكثر صفاءً.',
+  },
+}
+const productDescription = (product) => localizedDescriptions[siteLanguage.value]?.[product.id] || product.desc
 const tick = 'SKINLOVE — GLOW — SKINCARE — LIVRAISON EN TUNISIE — '
 const promotionEndsAt = new Date('2026-11-30T23:59:00+01:00').getTime()
-const cart = ref([])
+const loadSavedCart = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('skinlove-cart') || '[]')
+    return Array.isArray(saved) ? saved : []
+  } catch {
+    return []
+  }
+}
+const cart = ref(loadSavedCart())
+const supportedLanguages = ['fr', 'en', 'ar']
+const siteLanguage = ref(supportedLanguages.includes(localStorage.getItem('skinlove-language')) ? localStorage.getItem('skinlove-language') : 'fr')
+const tr = (fr, en, ar) => ({ fr, en, ar })[siteLanguage.value]
+watch(siteLanguage, (language) => {
+  localStorage.setItem('skinlove-language', language)
+  document.documentElement.lang = language
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
+}, { immediate: true })
 const clockNow = ref(Date.now())
 const productQty = ref(1)
 const cartOpen = ref(false)
+const productGalleryIndex = ref(0)
 const searchOpen = ref(false)
+const headerSearchInput = ref(null)
 const mob = ref(false)
 const sel = ref(null)
 const q = ref('')
@@ -97,18 +166,256 @@ const year = new Date().getFullYear()
 const all = computed(() => cats.value.flatMap((category) => category.items || []))
 const slugify = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const productDetails = {
-  1: { title: 'Sérum anti-taches booster éclat', desc: 'Sérum illuminant et hydratant. Aide à raviver l’éclat du teint, à améliorer l’apparence des taches pigmentaires et à maintenir une peau hydratée et lisse.', usage: 'Appliquer quelques gouttes sur une peau propre et sèche, matin et/ou soir. Masser délicatement jusqu’à absorption complète. Le matin, appliquer une protection solaire SPF 50+.', composition: 'Aqua, Propylene Glycol, Niacinamide, Sodium Ascorbyl Phosphate, Hydroxyethylcellulose, Tocopherol, Sodium Hyaluronate, Polysorbate 20, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone.' },
-  16: { title: 'Shampooing brillance', usage: 'Mouiller les cheveux, appliquer une noisette de shampooing sur le cuir chevelu et masser délicatement. Rincer abondamment. Répéter si nécessaire.', composition: 'La composition détaillée n’est pas indiquée sur la photo du produit.' },
-  17: { title: 'Spray anti-chute', usage: 'Appliquer sur le cuir chevelu selon les indications figurant sur le produit. Éviter le contact avec les yeux.', composition: 'La composition détaillée n’est pas indiquée sur la photo du produit.' },
-  18: { title: 'Masque brillance', usage: 'Appliquer sur les longueurs et les pointes après le shampooing. Laisser agir quelques minutes puis rincer abondamment.', composition: 'La composition détaillée n’est pas indiquée sur la photo du produit.' },
-  19: { title: 'Sérum brillance', usage: 'Appliquer quelques gouttes sur les longueurs et les pointes, sur cheveux secs ou humides. Ne pas rincer.', composition: 'La composition détaillée n’est pas indiquée sur la photo du produit.' },
+  1: {
+    title: 'Sérum anti-taches booster éclat',
+    content: {
+      fr: {
+        title: 'Nova Glow — Sérum anti-taches booster éclat',
+        indications: 'Sérum illuminant et hydratant. Aide à raviver l’éclat du teint, à améliorer l’apparence des taches pigmentaires et à maintenir une peau hydratée et lisse.',
+        directions: 'Appliquer quelques gouttes sur une peau propre et sèche, matin et/ou soir. Masser délicatement jusqu’à absorption complète. Le matin, appliquer une protection solaire SPF 50+.',
+        precautions: 'Éviter le contact avec les yeux. En cas d’irritation, arrêter l’utilisation. Conserver à l’abri de la lumière et de la chaleur.',
+        composition: 'Aqua, Propylene Glycol, Niacinamide, Sodium Ascorbyl Phosphate, Hydroxyethylcellulose, Tocopherol, Sodium Hyaluronate, Polysorbate 20, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone.',
+      },
+      en: {
+        title: 'Nova Glow — Anti-Dark Spot Serum Brightening Booster',
+        indications: 'Brightening and hydrating serum. Helps revive skin radiance, improve the appearance of pigmentation spots, and maintain hydrated, smooth-looking skin.',
+        directions: 'Apply a few drops to clean, dry skin in the morning and/or evening. Gently massage until fully absorbed. In the morning, follow with SPF 50+ sunscreen.',
+        precautions: 'Avoid contact with eyes. If irritation occurs, discontinue use. Store away from light and heat.',
+        composition: 'Aqua, Propylene Glycol, Niacinamide, Sodium Ascorbyl Phosphate, Hydroxyethylcellulose, Tocopherol, Sodium Hyaluronate, Polysorbate 20, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone.',
+      },
+    },
+  },
+  5: {
+    title: 'Nova Pamplemousse — Mousse nettoyante visage',
+    content: {
+      fr: {
+        title: 'Nova Pamplemousse — Mousse nettoyante visage',
+        indications: 'Mousse nettoyante pour le visage. Aide à éliminer les impuretés et l’excès de sébum tout en laissant la peau propre et fraîche.',
+        directions: 'Appliquer une petite quantité sur le visage humide. Masser délicatement en évitant le contour des yeux, puis rincer abondamment à l’eau. Utiliser matin et/ou soir.',
+        precautions: 'Usage externe uniquement. Éviter le contact avec les yeux. En cas de contact, rincer abondamment à l’eau. Ne pas appliquer sur une peau irritée. En cas d’irritation, cesser l’utilisation.',
+        composition: 'Aqua, Citrus Limon Fruit Water, Citrus Grandis Fruit Water, Propylene Glycol, Coco-Glucoside, Cocamidopropyl Betaine, Niacinamide, Glycyrrhiza Glabra Root Extract, Boswellia Serrata Resin Extract, Polysorbate 20, Parfum, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone.',
+      },
+      en: {
+        title: 'Nova Grapefruit — Facial Cleansing Foam',
+        indications: 'Facial cleansing foam. Helps remove impurities and excess oil, leaving the skin clean and refreshed.',
+        directions: 'Apply a small amount to damp skin. Gently massage, avoiding the eye area, then rinse thoroughly with water. Use morning and/or evening.',
+        precautions: 'For external use only. Avoid contact with eyes. In case of contact, rinse thoroughly with water. Do not apply to irritated skin. Discontinue use if irritation occurs.',
+        composition: 'Aqua, Citrus Limon Fruit Water, Citrus Grandis Fruit Water, Propylene Glycol, Coco-Glucoside, Cocamidopropyl Betaine, Niacinamide, Glycyrrhiza Glabra Root Extract, Boswellia Serrata Resin Extract, Polysorbate 20, Parfum, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone.',
+      },
+    },
+  },
+  6: {
+    title: 'Crème correctrice anti-taches',
+    content: {
+      fr: {
+        title: 'Nova Radiance — Crème correctrice anti-taches',
+        indications: 'Crème visage destinée aux peaux présentant des taches pigmentaires et un teint irrégulier. Aide à améliorer l’apparence des taches et à unifier et illuminer le teint.',
+        directions: 'Appliquer une petite quantité sur une peau propre et sèche, matin et/ou soir. Masser délicatement jusqu’à absorption complète. En journée, utiliser une protection solaire SPF 30 ou 50.',
+        precautions: 'Usage externe uniquement. Éviter le contact avec les yeux. En cas de contact, rincer abondamment à l’eau. Ne pas appliquer sur une peau irritée ou lésée. En cas d’irritation, arrêter l’utilisation.',
+      },
+      en: {
+        title: 'Nova Radiance — Corrective Anti-Dark Spot Cream',
+        indications: 'Face cream for skin with pigmentation and uneven skin tone. Helps improve the appearance of dark spots and brighten and even out the complexion.',
+        directions: 'Apply a small amount to clean, dry skin morning and/or evening. Gently massage until fully absorbed. During the day, use SPF 30 or 50 sunscreen.',
+        precautions: 'For external use only. Avoid contact with eyes. In case of contact, rinse thoroughly with water. Do not apply to irritated or damaged skin. Discontinue use if irritation occurs.',
+      },
+    },
+  },
+  8: {
+    title: 'Écran solaire anti-taches SPF 50+',
+    content: {
+      fr: {
+        title: 'Écran solaire anti-taches SPF 50+',
+        indications: 'Émulsion fluide SPF 50+ à large spectre UVA/UVB (PA++++). Hydratante et antioxydante, elle aide à prévenir les taches et le photo-vieillissement. Légère, non grasse et invisible, elle convient même aux peaux sensibles. Flacon de 50 ml.',
+        directions: 'Appliquer uniformément sur la peau avant l’exposition au soleil. Renouveler régulièrement l’application, notamment après la baignade, la transpiration ou s’être essuyé. Résistant à l’eau et à la sueur.',
+        precautions: 'Usage externe uniquement. Éviter le contact avec les yeux. Ne pas appliquer sur une peau irritée. En cas d’irritation, cesser l’utilisation. Conserver entre 15 et 25 °C, à l’abri de la lumière.',
+        composition: 'Aqua, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Triazone, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Terephthalylidene Dicamphor Sulfonic Acid, Ethylhexyl Salicylate, Diethylhexyl Butamido Triazone, Glycerin, C12-15 Alkyl Benzoate, Niacinamide, Acrylates/Acrylamide Copolymer, Polysorbate-85, Caprylic/Capric Triglyceride, Prunus Amygdalus Dulcis Oil, Phenylbenzimidazole Sulfonic Acid, Butyl Salicylate, Panthenol, Sodium Hyaluronate, Collagen, Tocopheryl Acetate, Allantoin, Phenoxyethanol, Ethylhexylglycerin, Parfum.',
+      },
+      en: {
+        title: 'Anti-Dark Spot Sunscreen SPF 50+',
+        indications: 'Broad-spectrum SPF 50+ UVA/UVB (PA++++) fluid sunscreen. Hydrating and antioxidant, it helps prevent dark spots and photoaging. Lightweight, non-greasy and invisible, it suits even sensitive skin. 50 ml.',
+        directions: 'Apply evenly to the skin before sun exposure. Reapply regularly, especially after swimming, sweating or towel drying. Water- and sweat-resistant.',
+        precautions: 'For external use only. Avoid contact with eyes. Do not apply to irritated skin. Discontinue use if irritation occurs. Store between 15 and 25 °C, away from light.',
+        composition: 'Aqua, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Triazone, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Terephthalylidene Dicamphor Sulfonic Acid, Ethylhexyl Salicylate, Diethylhexyl Butamido Triazone, Glycerin, C12-15 Alkyl Benzoate, Niacinamide, Acrylates/Acrylamide Copolymer, Polysorbate-85, Caprylic/Capric Triglyceride, Prunus Amygdalus Dulcis Oil, Phenylbenzimidazole Sulfonic Acid, Butyl Salicylate, Panthenol, Sodium Hyaluronate, Collagen, Tocopheryl Acetate, Allantoin, Phenoxyethanol, Ethylhexylglycerin, Parfum.',
+      },
+    },
+  },
+  10: {
+    title: 'Pack Skincare',
+    content: {
+      fr: {
+        title: 'Pack Skincare',
+        indications: 'Pack de soins skincare à 108 DT au lieu de 216 DT, soit 50 % de réduction. Livraison gratuite.',
+        directions: 'Utiliser chaque soin selon son mode d’emploi.',
+      },
+      en: {
+        title: 'Skincare Pack',
+        indications: 'Skincare pack for 108 DT instead of 216 DT, 50% off. Free delivery.',
+        directions: 'Use each product according to its instructions.',
+      },
+    },
+  },
+  16: {
+    title: 'Shampooing brillance',
+    content: {
+      fr: {
+        title: 'Shampooing brillance',
+        indications: 'Shampooing doux conçu pour nettoyer délicatement les cheveux et le cuir chevelu tout en aidant à maintenir leur hydratation. Enrichi en niacinamide, panthénol et bétaïne, il laisse les cheveux propres, doux et faciles à démêler.',
+        directions: 'Appliquer sur cheveux mouillés. Masser délicatement le cuir chevelu, faire mousser puis rincer abondamment.',
+        composition: 'Aqua, Cocamidopropyl Betaine, Coco-Glucoside, Betaine, Niacinamide, Panthenol, Prunus Amygdalus Dulcis Seed Extract, Rosmarinus Officinalis Leaf Extract, Polyquaternium-10, Propylene Glycol, Citric Acid, Parfum, Methylchloroisothiazolinone.',
+      },
+      en: {
+        title: 'Shine Shampoo',
+        indications: 'A gentle shampoo designed to cleanse the hair and scalp while helping maintain hydration. Enriched with niacinamide, panthenol and betaine, it leaves hair clean, soft and easy to detangle.',
+        directions: 'Apply to wet hair. Gently massage the scalp, work into a lather, then rinse thoroughly.',
+        composition: 'Aqua, Cocamidopropyl Betaine, Coco-Glucoside, Betaine, Niacinamide, Panthenol, Prunus Amygdalus Dulcis Seed Extract, Rosmarinus Officinalis Leaf Extract, Polyquaternium-10, Propylene Glycol, Citric Acid, Parfum, Methylchloroisothiazolinone.',
+      },
+    },
+  },
+  17: {
+    title: 'Lotion anti-chute',
+    content: {
+      fr: {
+        title: 'Lotion anti-chute',
+        indications: 'Aide à renforcer les cheveux et à réduire leur chute. Contribue à maintenir un cuir chevelu sain.',
+        directions: 'Appliquer directement sur le cuir chevelu, puis masser délicatement. Ne pas rincer. Utiliser selon les recommandations du fabricant.',
+        precautions: 'Usage externe uniquement. Éviter le contact avec les yeux. Ne pas appliquer sur un cuir chevelu irrité ou lésé. En cas d’irritation, arrêter l’utilisation.',
+        composition: 'Aqua, Propylene Glycol, Niacinamide, Serenoa Serrulata Fruit Extract, Paullinia Cupana Seed Extract, Polysorbate 20, Rosmarinus Officinalis Leaf Oil, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone, Limonene, Linalool.',
+      },
+      en: {
+        title: 'Anti-Hair Loss Lotion',
+        indications: 'Helps strengthen hair and reduce hair loss. Helps maintain a healthy scalp.',
+        directions: 'Apply directly to the scalp and massage gently. Do not rinse. Use as directed by the manufacturer.',
+        precautions: 'For external use only. Avoid contact with eyes. Do not apply to an irritated or damaged scalp. Discontinue use if irritation occurs.',
+        composition: 'Aqua, Propylene Glycol, Niacinamide, Serenoa Serrulata Fruit Extract, Paullinia Cupana Seed Extract, Polysorbate 20, Rosmarinus Officinalis Leaf Oil, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone, Limonene, Linalool.',
+      },
+    },
+  },
+  18: {
+    title: 'Masque brillance',
+    content: {
+      fr: {
+        title: 'Masque capillaire hydratant et nourrissant',
+        indications: 'Aide à adoucir les cheveux, faciliter le démêlage et améliorer leur souplesse et leur brillance.',
+        directions: 'Après le shampooing, appliquer sur les longueurs et les pointes des cheveux humides. Laisser agir 3 à 5 minutes, puis rincer abondamment.',
+        composition: 'Aqua, Aloe Barbadensis Leaf Juice, Cetearyl Alcohol, Behentrimonium Methosulfate, Cocos Nucifera Oil, Prunus Amygdalus Dulcis Oil, Glycerin, Avena Sativa Kernel Extract, Prunus Amygdalus Dulcis Seed Extract, Panthenol, Cera Alba, Polyquaternium-10, Parfum, Tocopherol, Methylchloroisothiazolinone, Methylisothiazolinone, Lactic Acid.',
+      },
+      en: {
+        title: 'Hydrating and Nourishing Hair Mask',
+        indications: 'Helps soften hair, detangle, and improve manageability and shine.',
+        directions: 'After shampooing, apply to damp hair, focusing on lengths and ends. Leave on for 3–5 minutes, then rinse thoroughly.',
+        composition: 'Aqua, Aloe Barbadensis Leaf Juice, Cetearyl Alcohol, Behentrimonium Methosulfate, Cocos Nucifera Oil, Prunus Amygdalus Dulcis Oil, Glycerin, Avena Sativa Kernel Extract, Prunus Amygdalus Dulcis Seed Extract, Panthenol, Cera Alba, Polyquaternium-10, Parfum, Tocopherol, Methylchloroisothiazolinone, Methylisothiazolinone, Lactic Acid.',
+      },
+    },
+  },
+  19: {
+    title: 'Sérum brillance',
+    content: {
+      fr: {
+        title: 'Sérum capillaire brillance',
+        indications: 'Lisse les cheveux et réduit les frisottis. Apporte douceur et brillance, facilite le coiffage et aide à protéger les longueurs et les pointes.',
+        directions: 'Appliquer quelques gouttes sur les longueurs et les pointes des cheveux secs ou humides. Ne pas rincer.',
+        precautions: 'Usage externe uniquement.',
+        composition: 'Coco-Caprylate/Caprate, Cyclopentasiloxane, Dimethicone, Argania Spinosa Kernel Oil, Prunus Amygdalus Dulcis Oil, Tocopherol, Parfum.',
+      },
+      en: {
+        title: 'Shine Hair Serum',
+        indications: 'Smooths hair and helps reduce frizz. Adds softness and shine, makes styling easier, and helps protect lengths and ends.',
+        directions: 'Apply a few drops to the lengths and ends of dry or damp hair. Do not rinse.',
+        precautions: 'For external use only.',
+        composition: 'Coco-Caprylate/Caprate, Cyclopentasiloxane, Dimethicone, Argania Spinosa Kernel Oil, Prunus Amygdalus Dulcis Oil, Tocopherol, Parfum.',
+      },
+    },
+  },
+  12: {
+    title: 'Pack Hair care — 4 produits',
+    content: {
+      fr: {
+        title: 'Pack Hair care — 4 produits',
+        indications: 'Une routine capillaire complète composée du shampooing brillance, du masque brillance, du sérum brillance et de la lotion anti-chute, à 84,700 DT au lieu de 121 DT (30 % de réduction). Un chouchou et un dermaroller sont offerts. Livraison gratuite.',
+        directions: 'Utiliser chaque produit selon son mode d’emploi. Appliquer la lotion anti-chute sur le cuir chevelu, et les soins brillance sur les cheveux selon leurs instructions.',
+      },
+      en: {
+        title: 'Hair Care Pack — 4 Products',
+        indications: 'A complete hair care routine including shine shampoo, shine hair mask, shine serum, and anti-hair loss lotion, for 84.700 DT instead of 121 DT (30% off). A scrunchie and derma roller are included as gifts. Free delivery.',
+        directions: 'Use each product according to its instructions. Apply the anti-hair loss lotion to the scalp and the shine care products to the hair as directed.',
+      },
+    },
+  },
+  13: {
+    title: 'Pack routine cheveux essentiel — 3 produits',
+    content: {
+      fr: {
+        title: 'Pack routine cheveux essentiel — 3 produits',
+        indications: 'Une routine essentielle composée du shampooing brillance, du masque brillance et du sérum brillance. Offre à 60,800 DT au lieu de 76 DT (20 % de réduction).',
+        directions: 'Utiliser chaque produit selon son mode d’emploi. Appliquer le masque après le shampooing, puis le sérum sur les longueurs et les pointes.',
+      },
+      en: {
+        title: 'Essential Hair Care Routine — 3 Products',
+        indications: 'An essential hair care routine including shine shampoo, shine hair mask, and shine serum. 60.800 DT instead of 76 DT (20% off).',
+        directions: 'Use each product according to its instructions. Apply the mask after shampooing, then use the serum on the lengths and ends.',
+      },
+    },
+  },
 }
-const products = computed(() => all.value.map((product) => {
+const arabicProductContent = {
+  1: {
+    title: 'نوفا غلو — سيروم معزز للإشراقة ومضاد للبقع',
+    indications: 'سيروم مرطب ومفتح يساعد على تعزيز إشراقة البشرة، وتحسين مظهر البقع الداكنة، والحفاظ على بشرة ناعمة ورطبة.',
+    directions: 'توضع بضع قطرات على بشرة نظيفة وجافة صباحًا و/أو مساءً. يُدلّك بلطف حتى الامتصاص. صباحًا، يُتبع بواقي شمس SPF 50+.',
+    precautions: 'تجنب ملامسة العينين. أوقف الاستخدام عند حدوث تهيج. يُحفظ بعيدًا عن الضوء والحرارة.',
+  },
+  5: {
+    title: 'نوفا جريب فروت — رغوة تنظيف الوجه',
+    indications: 'رغوة لتنظيف الوجه تساعد على إزالة الشوائب والدهون الزائدة، وتترك البشرة نظيفة ومنتعشة.',
+    directions: 'توضع كمية صغيرة على بشرة رطبة. يُدلّك الوجه بلطف مع تجنب محيط العينين، ثم يُشطف جيدًا. تُستخدم صباحًا و/أو مساءً.',
+    precautions: 'للاستعمال الخارجي فقط. تجنب ملامسة العينين. عند التلامس، يُشطف جيدًا بالماء. لا توضع على بشرة متهيجة. أوقف الاستخدام عند حدوث تهيج.',
+  },
+  6: {
+    title: 'نوفا راديانس — كريم مصحح للبقع الداكنة',
+    indications: 'كريم للوجه مخصص للبشرة التي تعاني من التصبغات وعدم توحد اللون. يساعد على تحسين مظهر البقع وتوحيد لون البشرة وإشراقها.',
+    directions: 'توضع كمية صغيرة على بشرة نظيفة وجافة صباحًا و/أو مساءً. يُدلّك بلطف حتى الامتصاص. يُستخدم واقي شمس SPF 30 أو 50 نهارًا.',
+    precautions: 'للاستعمال الخارجي فقط. تجنب ملامسة العينين. عند التلامس، يُشطف جيدًا بالماء. لا يوضع على بشرة متهيجة أو متضررة. أوقف الاستخدام عند حدوث تهيج.',
+  },
+  16: {
+    title: 'شامبو اللمعان',
+    indications: 'شامبو لطيف ينظف الشعر وفروة الرأس مع المساعدة على الحفاظ على ترطيبهما. يترك الشعر نظيفًا وناعمًا وسهل التسريح.',
+    directions: 'يوضع على الشعر المبلل، ثم يُدلّك بلطف ويُشطف جيدًا.',
+  },
+  17: {
+    title: 'مستحضر مضاد لتساقط الشعر',
+    indications: 'يساعد على تقوية الشعر والحد من تساقطه، ويساهم في الحفاظ على صحة فروة الرأس.',
+    directions: 'يوضع مباشرة على فروة الرأس ثم تُدلّك بلطف. لا يُشطف. يُستخدم وفق تعليمات الشركة المصنعة.',
+    precautions: 'للاستعمال الخارجي فقط. تجنب ملامسة العينين. لا يوضع على فروة رأس متهيجة أو متضررة. أوقف الاستخدام عند حدوث تهيج.',
+  },
+  18: {
+    title: 'قناع مرطب ومغذٍ للشعر',
+    indications: 'يساعد على تنعيم الشعر وتسهيل تسريحه وتحسين مرونته ولمعانه.',
+    directions: 'بعد غسل الشعر بالشامبو، يوضع على الشعر الرطب مع التركيز على الأطوال والأطراف. يُترك من 3 إلى 5 دقائق ثم يُشطف جيدًا.',
+  },
+  19: {
+    title: 'سيروم لمعان الشعر',
+    indications: 'ينعّم الشعر ويساعد على الحد من الهيشان. يمنحه النعومة واللمعان، ويسهّل تصفيفه ويساعد على حماية الأطوال والأطراف.',
+    directions: 'توضع بضع قطرات على أطوال الشعر وأطرافه، سواء كان جافًا أو رطبًا. لا يُشطف.',
+    precautions: 'للاستعمال الخارجي فقط.',
+  },
+  12: {
+    title: 'باقة العناية الكاملة بالشعر — 4 منتجات',
+    indications: 'روتين متكامل للشعر يتكوّن من شامبو اللمعان، وقناع اللمعان، وسيروم اللمعان، ومستحضر الحد من تساقط الشعر.',
+    directions: 'يُستخدم كل منتج وفق تعليماته. يوضع مستحضر الحد من التساقط على فروة الرأس، وتُستخدم منتجات اللمعان على الشعر حسب الإرشادات.',
+  },
+  13: {
+    title: 'باقة العناية الأساسية بالشعر — 3 منتجات',
+    indications: 'روتين أساسي يتكوّن من شامبو اللمعان، وقناع اللمعان، وسيروم اللمعان.',
+    directions: 'يُستخدم كل منتج وفق تعليماته. يوضع القناع بعد غسل الشعر بالشامبو، ثم يوضع السيروم على طول الشعر والأطراف.',
+  },
+}
+const products = computed(() => all.value.filter((product) => product.img || featuredProducts.some((featured) => featured.id === product.id)).map((product) => {
   const saleExpired = product.off && clockNow.value >= promotionEndsAt
   const current = saleExpired
     ? { ...product, price: Math.round(product.price / (1 - product.off / 100)), off: undefined }
     : product
-  return { ...current, slug: slugify(current.name), ...productDetails[current.id] }
+  return { ...current, slug: slugify(product.name), displayName: productName(current), ...productDetails[current.id] }
 }))
 const promotionCountdown = computed(() => {
   const secondsLeft = Math.max(0, Math.floor((promotionEndsAt - clockNow.value) / 1000))
@@ -128,8 +435,41 @@ const categoryProducts = (category) => {
 }
 const currentSlug = ref(window.location.pathname.split('/').filter(Boolean).pop())
 const currentProduct = computed(() => products.value.find((product) => product.slug === currentSlug.value))
+const productLanguage = computed(() => siteLanguage.value)
+const currentLocalizedContent = computed(() => {
+  if (productLanguage.value === 'ar') {
+    const frenchContent = currentProduct.value?.content?.fr || {}
+    const translatedContent = arabicProductContent[currentProduct.value?.id]
+    return translatedContent
+      ? { ...frenchContent, ...translatedContent }
+      : currentProduct.value?.content?.en
+        ? { ...currentProduct.value.content.en, title: localizedProductNames.ar[currentProduct.value.id] || currentProduct.value.content.en.title }
+        : null
+  }
+  return currentProduct.value?.content?.[productLanguage.value]
+})
 const isProductPage = ref(window.location.pathname.startsWith('/product/'))
+const isCheckout = ref(window.location.pathname === '/checkout' || window.location.pathname === '/checkout/')
+const checkoutForm = reactive({ firstName: '', lastName: '', address: '', city: '', phone: '', email: '' })
+const tunisianCities = ['Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan', 'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'La Manouba', 'Médenine', 'Monastir', 'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan']
+const cityOpen = ref(false)
+const cityError = ref(false)
+const sendingOrder = ref(false)
+const orderSuccess = ref(false)
+const orderError = ref('')
+const cityMatches = computed(() => {
+  const query = checkoutForm.city.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase()
+  return tunisianCities.filter((city) => city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().startsWith(query))
+})
+const selectCity = (city) => { checkoutForm.city = city; cityOpen.value = false; cityError.value = false }
+const shipping = computed(() => cart.value.some((item) => item.freeShipping && item.off) ? 0 : 8)
+const formatDT = (amount) => `${new Intl.NumberFormat('fr-TN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(amount)} DT`
 const detailTab = ref('usage')
+const productGalleryPhoto = computed(() => currentProduct.value?.gallery?.[productGalleryIndex.value] || currentProduct.value?.gallery?.[0])
+const changeProductGalleryPhoto = (direction) => {
+  const photos = currentProduct.value?.gallery || []
+  if (photos.length > 1) productGalleryIndex.value = (productGalleryIndex.value + direction + photos.length) % photos.length
+}
 const openProduct = (product) => {
   const slug = product.slug || slugify(product.name)
   history.replaceState({ ...history.state, scrollY: window.scrollY }, '')
@@ -138,10 +478,67 @@ const openProduct = (product) => {
   productQty.value = 1
   isProductPage.value = true
   detailTab.value = 'usage'
+  productGalleryIndex.value = 0
   sel.value = null
   window.scrollTo(0, 0)
 }
-const goHome = () => { history.pushState({}, '', '/'); currentSlug.value = ''; isProductPage.value = false; window.scrollTo(0, 0) }
+const goHome = () => { history.pushState({}, '', '/'); currentSlug.value = ''; isProductPage.value = false; isCheckout.value = false; window.scrollTo(0, 0) }
+const goCheckout = () => {
+  cartOpen.value = false
+  orderSuccess.value = false
+  orderError.value = ''
+  history.pushState({}, '', '/checkout/')
+  isCheckout.value = true
+  window.scrollTo(0, 0)
+}
+const submitCheckout = async () => {
+  if (!tunisianCities.includes(checkoutForm.city)) {
+    cityOpen.value = true
+    cityError.value = true
+    return
+  }
+  if (!cart.value.length || sendingOrder.value) return
+  sendingOrder.value = true
+  orderError.value = ''
+  const templateParams = {
+    access_key: web3FormsAccessKey,
+    subject: `Nouvelle commande SkinLove - ${checkoutForm.firstName} ${checkoutForm.lastName}`,
+    from_name: 'SkinLove Cosmetic',
+    name: `${checkoutForm.firstName} ${checkoutForm.lastName}`,
+    phone: `+216 ${checkoutForm.phone}`,
+    address: `${checkoutForm.address}, ${checkoutForm.city}, Tunisie`,
+    order_items: cart.value.map((item) => `${item.name} x${item.qty} — ${formatDT(item.price * item.qty)}`).join('\n'),
+    subtotal: formatDT(total.value),
+    shipping: formatDT(shipping.value),
+    total: formatDT(total.value + shipping.value),
+    payment: 'Paiement à la livraison',
+    message: [
+      'Nouvelle commande SkinLove',
+      ...cart.value.map((item) => `${item.name} x${item.qty} — ${formatDT(item.price * item.qty)}`),
+      `Sous-total : ${formatDT(total.value)}`,
+      `Livraison : ${formatDT(shipping.value)}`,
+      `Total : ${formatDT(total.value + shipping.value)}`,
+      'Paiement à la livraison',
+    ].join('\n'),
+  }
+  if (checkoutForm.email) templateParams.email = checkoutForm.email
+  try {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(templateParams),
+    })
+    const result = await response.json()
+    if (!response.ok || !result.success) throw new Error(result.message || `Erreur HTTP ${response.status}`)
+    cart.value = []
+    orderSuccess.value = true
+  } catch (error) {
+    console.error('Web3Forms order submission failed:', error)
+    orderError.value = `Erreur Web3Forms : ${error?.message || 'La commande n’a pas pu être envoyée.'}`
+  } finally {
+    sendingOrder.value = false
+  }
+}
 const openNavCategories = async (item) => {
   if (isProductPage.value) {
     goHome()
@@ -157,6 +554,7 @@ const openNavCategories = async (item) => {
 }
 const syncRoute = (event) => {
   isProductPage.value = window.location.pathname.startsWith('/product/')
+  isCheckout.value = window.location.pathname === '/checkout' || window.location.pathname === '/checkout/'
   currentSlug.value = isProductPage.value ? window.location.pathname.split('/').filter(Boolean).pop() : ''
   sel.value = null
   nextTick(() => {
@@ -165,8 +563,21 @@ const syncRoute = (event) => {
   })
 }
 const found = computed(() =>
-  q.value ? products.value.filter((product) => product.name.toLowerCase().includes(q.value.toLowerCase())) : products.value,
+  q.value ? products.value.filter((product) => productName(product).toLowerCase().includes(q.value.toLowerCase())) : products.value,
 )
+watch(searchOpen, async (opened) => {
+  if (opened) {
+    await nextTick()
+    headerSearchInput.value?.focus()
+  }
+})
+watch(q, (value, previous) => {
+  if (searchOpen.value && value && !previous) {
+    if (isProductPage.value || isCheckout.value) goHome()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+})
+const closeSearch = () => { searchOpen.value = false; q.value = '' }
 const count = computed(() => cart.value.reduce((sum, item) => sum + item.qty, 0))
 const total = computed(() => cart.value.reduce((sum, item) => sum + item.qty * item.price, 0))
 
@@ -177,6 +588,14 @@ watch(promotionsExpired, (expired) => {
       : item)
   }
 })
+
+watch(cart, (items) => {
+  try {
+    localStorage.setItem('skinlove-cart', JSON.stringify(items))
+  } catch (error) {
+    console.warn('Could not save the cart locally:', error)
+  }
+}, { deep: true })
 
 const add = (product, quantity = 1) => {
   const foundItem = cart.value.find((item) => item.id === product.id)
@@ -251,20 +670,29 @@ onBeforeUnmount(() => {
     <div class="bar">
       <button class="burger" aria-label="Menu" @click="mob = true">☰</button>
       <nav class="menu up">
-        <a v-for="item in navItems" :key="`${item.label}-${item.href}`" :href="item.href" @click.prevent="openNavCategories(item)">{{ item.label }}</a>
+        <a v-for="item in navItems" :key="`${item.label}-${item.href}`" :href="item.href" @click.prevent="openNavCategories(item)">{{ navLabel(item.label) }}</a>
       </nav>
       <a class="logo" href="/" aria-label="SkinLove" @click.prevent="goHome">
         <img :src="logo" alt="SkinLove" />
       </a>
       <div class="right up">
-        <a class="promo-link" href="#promotions" @click.prevent="openNavCategories({ categoryIds: ['promotions'] })">Promotions</a>
-        <button class="icon-button" aria-label="Rechercher" title="Rechercher" @click="searchOpen = true">
+        <a class="promo-link" href="#promotions" @click.prevent="openNavCategories({ categoryIds: ['promotions'] })">{{ tr('Promotions', 'Promotions', 'التخفيضات') }}</a>
+        <button v-if="!searchOpen" class="icon-button" :aria-label="tr('Rechercher', 'Search', 'بحث')" :title="tr('Rechercher', 'Search', 'بحث')" @click="searchOpen = true">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 5 5" /></svg>
         </button>
+        <select v-model="siteLanguage" class="language-select" :aria-label="tr('Choisir la langue', 'Choose language', 'اختر اللغة')" title="Langue / Language / اللغة">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </select>
         <button class="icon-button cart-button" aria-label="Ouvrir le panier" title="Panier" @click="cartOpen = true">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 1.9-1.4L21 8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>
           <span v-if="count" class="cart-count">{{ count }}</span>
         </button>
+      </div>
+      <div v-if="searchOpen" class="header-search-popover">
+        <input ref="headerSearchInput" v-model.trim="q" class="header-search-input" type="search" :placeholder="tr('Un produit…', 'Search products…', 'ابحث عن منتج…')" @keydown.esc="closeSearch" />
+        <button type="button" class="header-search-close" :aria-label="tr('Fermer la recherche', 'Close search', 'إغلاق البحث')" @click="closeSearch">×</button>
       </div>
     </div>
   </header>
@@ -272,19 +700,32 @@ onBeforeUnmount(() => {
   <Transition name="f">
     <div v-if="mob" class="mob" @click="mob = false">
       <button class="mob-close" aria-label="Fermer le menu" @click.stop="mob = false">×</button>
-      <a v-for="item in navItems" :key="`${item.label}-${item.href}`" :href="item.href" @click.prevent="openNavCategories(item)">{{ item.label }}</a>
+        <a v-for="item in navItems" :key="`${item.label}-${item.href}`" :href="item.href" @click.prevent="openNavCategories(item)">{{ navLabel(item.label) }}</a>
       <a href="#promotions" @click.prevent="openNavCategories({ categoryIds: ['promotions'] })">Promotions</a>
       <a href="#contact">Contact</a>
     </div>
   </Transition>
 
-  <main v-if="!isProductPage">
+  <main v-if="!isProductPage && !isCheckout">
+  <section v-if="searchOpen && q.trim()" class="home-search-results">
+    <h1>{{ tr('Résultats de recherche', 'Search results', 'نتائج البحث') }}</h1>
+    <p v-if="!found.length" class="home-search-empty">{{ tr('Aucun produit trouvé.', 'No products found.', 'لم يتم العثور على منتجات.') }}</p>
+    <div v-else class="home-search-grid">
+      <article v-for="product in found" :key="product.id" class="home-search-card" @click="closeSearch(); openProduct(product)">
+        <img v-if="product.img" :src="product.img" :alt="productName(product)" loading="lazy" />
+        <div v-else class="home-search-placeholder">SKINLOVE</div>
+        <h2>{{ productName(product) }}</h2>
+        <p>{{ formatDT(product.price) }}</p>
+      </article>
+    </div>
+  </section>
+  <div v-else>
   <section id="top" class="hero">
     <video v-if="cfg.heroVideo" :src="cfg.heroVideo" autoplay muted loop playsinline />
     <div class="hin">
       <h1><span><i>Love your</i></span><span><i>skin</i></span></h1>
-      <p class="up">{{ cfg.intro }}</p>
-      <a class="cta up" href="#routine-coup-eclat">Découvrir</a>
+      <p class="up">{{ tr(cfg.intro, 'Face, body & hair care', 'العناية بالوجه والجسم والشعر') }}</p>
+      <a class="cta up" href="#routine-coup-eclat">{{ tr('Découvrir', 'Discover', 'اكتشفي') }}</a>
     </div>
   </section>
 
@@ -296,7 +737,7 @@ onBeforeUnmount(() => {
         <summary class="hair-routine-toggle">
           <span class="hair-chevron" aria-hidden="true"></span>
           <span class="hair-routine-heading">
-            <span class="hair-routine-title">{{ category.title }}</span>
+            <span class="hair-routine-title">{{ categoryLabel(category) }}</span>
             <span v-if="category.id === 'nouveautes'" class="new-badge"><span aria-hidden="true">•</span> NEW</span>
           </span>
           <span class="hair-routine-actions">
@@ -308,73 +749,156 @@ onBeforeUnmount(() => {
 
           <article v-for="product in categoryProducts(category).filter((item) => item.img)" :key="product.id" class="card in" @click="openProduct(products.find((item) => item.id === product.id))">
             <div class="img">
-              <img :src="product.img" :alt="product.name" loading="lazy" />
+              <img :src="product.img" :alt="productName(product)" loading="lazy" />
               <span v-if="product.off" class="badge up">-{{ product.off }}%</span>
             </div>
-            <div class="nm up">{{ product.name }}</div>
-            <div class="pr">{{ product.price }} DT<s v-if="product.off">{{ Math.round(product.price / (1 - product.off / 100)) }} DT</s></div>
+            <div class="nm up">{{ productName(product) }}</div>
+            <div class="pr">{{ formatDT(product.price) }}<s v-if="product.off">{{ formatDT(Math.round(product.price / (1 - product.off / 100))) }}</s></div>
+            <p v-if="product.freeShipping && product.off" class="promo-free-shipping">{{ tr('Livraison gratuite', 'Free delivery', 'توصيل مجاني') }}</p>
+            <p v-if="product.id === 12 && product.off" class="promo-gifts">{{ tr('Chouchou et dermaroller offerts', 'Scrunchie and derma roller included', 'هدية: ربطة شعر وديرمارولر') }}</p>
           </article>
         </div>
       </details>
     </div>
   </section>
+  </div>
+  </main>
+
+  <main v-if="isCheckout" class="checkout-page">
+    <a class="back-link" href="/" @click.prevent="goHome">← {{ tr('Continuer mes achats', 'Continue shopping', 'متابعة التسوق') }}</a>
+    <section v-if="orderSuccess" class="checkout-success" role="status">
+      <h1>{{ tr('Merci pour votre commande.', 'Thank you for your order.', 'شكرًا لطلبك.') }}</h1>
+      <p>{{ tr('Votre commande a été envoyée à SkinLove. Nous vous contacterons pour confirmer la livraison.', 'Your order was sent to SkinLove. We will contact you to confirm delivery.', 'تم إرسال طلبك إلى سكين لوف. سنتواصل معك لتأكيد التوصيل.') }}</p>
+      <button class="btn up" type="button" @click="goHome">{{ tr('Continuer mes achats', 'Continue shopping', 'متابعة التسوق') }}</button>
+    </section>
+    <form v-else class="checkout-layout" @submit.prevent="submitCheckout">
+      <section class="billing-panel">
+      <h1>{{ tr('Détails de facturation', 'Billing details', 'تفاصيل الفاتورة') }}</h1>
+        <div class="checkout-fields">
+          <label>{{ tr('Prénom', 'First name', 'الاسم') }} <span>*</span><input v-model.trim="checkoutForm.firstName" required autocomplete="given-name" /></label>
+          <label>{{ tr('Nom', 'Last name', 'اللقب') }} <span>*</span><input v-model.trim="checkoutForm.lastName" required autocomplete="family-name" /></label>
+          <label class="field-wide">{{ tr('Ville', 'City', 'المدينة') }} <span>*</span>
+            <div class="city-picker">
+              <input v-model.trim="checkoutForm.city" required role="combobox" aria-autocomplete="list" aria-controls="tunisia-city-options" :aria-expanded="cityOpen" autocomplete="off" @focus="cityOpen = true" @input="cityOpen = true" @keydown.esc="cityOpen = false" />
+              <div v-if="cityOpen" id="tunisia-city-options" class="city-options" role="listbox">
+                <button v-for="city in cityMatches" :key="city" type="button" role="option" :aria-selected="checkoutForm.city === city" @mousedown.prevent="selectCity(city)">{{ city }}</button>
+                <p v-if="!cityMatches.length" class="city-empty">{{ tr('Aucune ville trouvée.', 'No city found.', 'لم يتم العثور على مدينة.') }}</p>
+              </div>
+              <small v-if="cityError" class="city-error">{{ tr('Choisissez une ville dans la liste.', 'Choose a city from the list.', 'اختر مدينة من القائمة.') }}</small>
+            </div>
+          </label>
+          <label class="field-wide">{{ tr('Numéro et nom de rue', 'Street address', 'رقم واسم الشارع') }} <span>*</span><input v-model.trim="checkoutForm.address" required autocomplete="address-line1" /></label>
+          <label>{{ tr('Téléphone', 'Phone', 'الهاتف') }} <span>*</span>
+            <div class="phone-field">
+              <span class="phone-prefix">+216</span>
+              <input v-model.trim="checkoutForm.phone" required type="tel" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" title="Entrez exactement 8 chiffres" autocomplete="tel-national" />
+            </div>
+          </label>
+          <label>{{ tr('E-mail', 'Email', 'البريد الإلكتروني') }} <small>({{ tr('facultatif', 'optional', 'اختياري') }})</small><input v-model.trim="checkoutForm.email" type="email" autocomplete="email" /></label>
+        </div>
+      </section>
+      <aside class="order-panel">
+        <h2>{{ tr('Votre commande', 'Your order', 'طلبك') }}</h2>
+        <p v-if="!cart.length" class="empty-order-cart" role="alert">{{ tr('Votre panier est vide. Ajoutez des produits avant de commander.', 'Your cart is empty. Add products before checkout.', 'سلتك فارغة. أضف منتجات قبل إتمام الطلب.') }}</p>
+        <div class="order-table">
+          <div class="order-row order-header"><strong>{{ tr('Produit', 'Product', 'المنتج') }}</strong><strong>{{ tr('Sous-total', 'Subtotal', 'المجموع الفرعي') }}</strong></div>
+          <div v-for="item in cart" :key="item.id" class="order-row"><span>{{ productName(item) }} <b>× {{ item.qty }}</b></span><strong>{{ formatDT(item.price * item.qty) }}</strong></div>
+          <div class="order-row order-total-row"><strong>{{ tr('Sous-total', 'Subtotal', 'المجموع الفرعي') }}</strong><strong>{{ formatDT(total) }}</strong></div>
+          <div class="shipping-row"><strong>{{ tr('Expédition', 'Shipping', 'الشحن') }}</strong><span>{{ tr('Livraison', 'Delivery', 'التوصيل') }} : {{ shipping === 0 ? tr('Gratuite', 'Free', 'مجاني') : formatDT(shipping) }}</span></div>
+          <div class="order-row order-grand-total"><strong>{{ tr('Total', 'Total', 'المجموع') }}</strong><strong>{{ formatDT(total + shipping) }}</strong></div>
+        </div>
+        <div class="payment-choice"><strong>{{ tr('Paiement à la livraison', 'Cash on delivery', 'الدفع عند الاستلام') }}</strong><p>{{ tr('Payer en argent comptant à la livraison.', 'Pay in cash when your order is delivered.', 'الدفع نقدًا عند استلام الطلب.') }}</p></div>
+        <p v-if="orderError" class="checkout-error" role="alert">{{ orderError }}</p>
+        <button class="btn up checkout-submit" type="submit" :disabled="!cart.length || sendingOrder">{{ sendingOrder ? tr('Envoi en cours...', 'Sending...', 'جارٍ الإرسال...') : tr('Commander', 'Place order', 'تأكيد الطلب') }}</button>
+      </aside>
+    </form>
   </main>
 
   <main v-if="isProductPage && currentProduct" class="product-page">
-    <a class="back-link" href="/" @click.prevent="goHome">← Tous les produits</a>
+    <a class="back-link" href="/" @click.prevent="goHome">← {{ tr('Tous les produits', 'All products', 'جميع المنتجات') }}</a>
     <section class="product-hero">
       <div class="product-photo">
-        <img v-if="currentProduct.img || featuredProducts.find((item) => item.id === currentProduct.id)" :src="currentProduct.img || featuredProducts.find((item) => item.id === currentProduct.id).image" :alt="currentProduct.name" />
+        <div v-if="currentProduct.gallery" class="product-gallery-wrap">
+          <img :src="productGalleryPhoto" :alt="`${currentProduct.name} — photo ${productGalleryIndex + 1}`" />
+          <button v-if="currentProduct.gallery.length > 1" class="gallery-arrow gallery-arrow-left" type="button" aria-label="Photo précédente" @click="changeProductGalleryPhoto(-1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+          <button v-if="currentProduct.gallery.length > 1" class="gallery-arrow gallery-arrow-right" type="button" aria-label="Photo suivante" @click="changeProductGalleryPhoto(1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+          <span v-if="currentProduct.gallery.length > 1" class="gallery-counter">{{ productGalleryIndex + 1 }} / {{ currentProduct.gallery.length }}</span>
+        </div>
+        <img v-else-if="currentProduct.img || featuredProducts.find((item) => item.id === currentProduct.id)" :src="currentProduct.img || featuredProducts.find((item) => item.id === currentProduct.id).image" :alt="currentProduct.name" />
         <div v-else class="bt up">SKINLOVE</div>
       </div>
       <div class="product-info">
         <span class="up">SkinLove Cosmetic</span>
-        <h1>{{ currentProduct.title || currentProduct.name }}</h1>
-        <p class="product-description">{{ currentProduct.desc }}</p>
-        <strong class="product-price">{{ currentProduct.price }} DT</strong>
+        <h1>{{ currentLocalizedContent?.title || currentProduct.title || productName(currentProduct) }}</h1>
+        <p v-if="currentLocalizedContent?.indications" class="product-description"><strong>{{ tr('INDICATIONS', 'INDICATIONS', 'دواعي الاستعمال') }}</strong><br />{{ currentLocalizedContent.indications }}</p>
+        <p v-else class="product-description">{{ productDescription(currentProduct) }}</p>
+        <strong class="product-price">{{ formatDT(currentProduct.price) }}</strong>
         <div class="product-buy-controls">
           <div class="quantity-control" aria-label="Quantité">
             <button aria-label="Diminuer la quantité" :disabled="productQty <= 1" @click="productQty = Math.max(1, productQty - 1)">−</button>
             <span>{{ productQty }}</span>
             <button aria-label="Augmenter la quantité" @click="productQty++">+</button>
           </div>
-          <button class="btn up" @click="add(currentProduct, productQty)">Ajouter au panier</button>
+        <button class="btn up" @click="add(currentProduct, productQty)">{{ tr('Ajouter au panier', 'Add to cart', 'أضف إلى السلة') }}</button>
         </div>
-        <p class="category-label">CATÉGORIE : {{ cats.find((category) => category.items.some((item) => item.id === currentProduct.id))?.title }}</p>
+        <p class="category-label">{{ tr('CATÉGORIE', 'CATEGORY', 'الفئة') }} : {{ categoryLabel(cats.find((category) => (category.items || []).some((item) => item.id === currentProduct.id) || category.productIds?.includes(currentProduct.id))) }}</p>
       </div>
     </section>
     <section class="product-details">
-      <nav class="detail-tabs" aria-label="Détails du produit">
-        <button :class="{ active: detailTab === 'usage' }" @click="detailTab = 'usage'">UTILISATION</button>
-        <button :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">COMPOSITION</button>
+      <nav class="detail-tabs" :aria-label="tr('Détails du produit', 'Product details', 'تفاصيل المنتج')" role="tablist">
+        <button role="tab" :aria-selected="detailTab === 'usage'" :class="{ active: detailTab === 'usage' }" @click="detailTab = 'usage'">{{ tr('MODE D’EMPLOI', 'DIRECTIONS', 'طريقة الاستعمال') }}</button>
+        <button v-if="currentLocalizedContent?.precautions" role="tab" :aria-selected="detailTab === 'precautions'" :class="{ active: detailTab === 'precautions' }" @click="detailTab = 'precautions'">{{ tr('PRÉCAUTIONS', 'PRECAUTIONS', 'الاحتياطات') }}</button>
+        <button v-if="currentLocalizedContent?.composition || currentProduct.composition" role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSITION (INCI)', 'INGREDIENTS (INCI)', 'المكونات (INCI)') }}</button>
       </nav>
       <div class="detail-content" role="tabpanel">
-        <p v-if="detailTab === 'usage'">{{ currentProduct.usage || `Utiliser ${currentProduct.name.toLowerCase()} selon votre routine de soin habituelle.` }}</p>
-        <p v-else>{{ currentProduct.composition || 'La composition détaillée sera bientôt disponible.' }}</p>
+        <p v-if="detailTab === 'usage'">{{ currentLocalizedContent?.directions || currentProduct.usage || tr(`Utiliser ${currentProduct.name.toLowerCase()} selon votre routine de soin habituelle.`, `Use ${productName(currentProduct).toLowerCase()} as part of your usual care routine.`, `استخدم ${productName(currentProduct)} ضمن روتين العناية المعتاد.`) }}</p>
+        <p v-else-if="detailTab === 'precautions'">{{ currentLocalizedContent?.precautions }}</p>
+        <p v-else>{{ currentLocalizedContent?.composition || currentProduct.composition || tr('La composition détaillée sera bientôt disponible.', 'Detailed ingredients will be available soon.', 'ستتوفر قائمة المكونات التفصيلية قريبًا.') }}</p>
       </div>
     </section>
-    <section class="similar-products"><h2>PRODUITS SIMILAIRES</h2><div class="similar-grid"><button v-for="product in products.filter((item) => item.id !== currentProduct.id).slice(0, 4)" :key="product.id" @click="openProduct(product)">{{ product.name }} <span>{{ product.price }} DT</span></button></div></section>
   </main>
 
-  <section v-if="!isProductPage" id="apropos" class="about">
-    <div class="rv"><span class="up">À propos</span><p>{{ cfg.about }}</p></div>
-  </section>
-
-  <footer v-if="!isProductPage" id="contact">
+  <footer v-if="!isProductPage && !isCheckout" id="contact">
     <div class="fg">
-      <div class="rv"><div class="fl">SKINLOVE</div><p class="up footer-cosmetic">Cosmetic</p></div>
       <div class="rv">
-        <h4 class="up">Contactez-nous</h4>
+        <div class="fl">SKINLOVE</div>
+        <p class="footer-about">{{ tr(cfg.about, 'SkinLove Cosmetic brings together simple, effective care for healthy, radiant skin. Take care of yourself every day, without compromise.', 'تجمع سكين لوف مستحضرات عناية بسيطة وفعالة لبشرة صحية ومشرقة. اعتني بنفسك كل يوم دون تنازل.') }}</p>
+      </div>
+      <div class="rv">
+        <h4 class="up">{{ tr('Contactez-nous', 'Contact us', 'اتصل بنا') }}</h4>
         <p>{{ cfg.address }}</p>
-        <a :href="`tel:${cfg.phone.replace(/\s/g, '')}`">Tél : {{ cfg.phone }}</a>
+        <a class="social-link" :href="`tel:${cfg.phone.replace(/\s/g, '')}`">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1.5 4-2 1.5a15 15 0 0 0 6 6l1.5-2 4 1.5v3c0 1.1-.9 2-2 2C11 19 5 13 5 5c0-1.1.9-2 2-2Z" /></svg>
+          <span>{{ cfg.phone }}</span>
+        </a>
+        <a class="social-link" :href="`mailto:${cfg.email}`">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+          <span>{{ cfg.email }}</span>
+        </a>
         <p>@SKINLOVE_COSMETIC</p>
       </div>
       <div class="rv">
-        <h4 class="up">Suivez-nous</h4>
-        <a :href="cfg.instagram" target="_blank" rel="noopener">Instagram</a>
-        <a :href="cfg.facebook" target="_blank" rel="noopener">Facebook</a>
-        <a :href="cfg.tiktok" target="_blank" rel="noopener">TikTok</a>
-        <a :href="wa()" target="_blank" rel="noopener">WhatsApp</a>
+        <h4 class="up">{{ tr('Suivez-nous', 'Follow us', 'تابعونا') }}</h4>
+        <a class="social-link" :href="cfg.instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram SkinLove">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle class="social-icon-dot" cx="17.5" cy="6.5" r="1" /></svg>
+          <span>Instagram</span>
+        </a>
+        <a class="social-link" :href="cfg.facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook SkinLove">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="facebook-mark" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4z" /></svg>
+          <span>Facebook</span>
+        </a>
+        <a class="social-link" :href="cfg.tiktok" target="_blank" rel="noopener noreferrer" aria-label="TikTok SkinLove">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 8.2a7.3 7.3 0 0 1-4.4-1.5v8.1a5.8 5.8 0 1 1-5-5.7v3.1a2.7 2.7 0 1 0 1.9 2.6V3h3.1a4.3 4.3 0 0 0 4.4 4.1v1.1Z" /></svg>
+          <span>TikTok</span>
+        </a>
+        <a class="social-link" :href="wa()" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp SkinLove">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.2-4.1Z" /><path d="M8.5 8.1c.3-.6.6-.6 1-.6h.4c.2 0 .4 0 .5.4l.7 1.6c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.3.7-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1.1.6-1.7.5-1-.2-2.2-.8-3.4-1.8-1-.9-1.8-2.1-2.2-3.1-.4-1-.3-1.9-.1-2.6Z" /></svg>
+          <span>WhatsApp</span>
+        </a>
       </div>
     </div>
     <div class="cp">Copyright © {{ year }} SKINLOVE COSMETIC.</div>
@@ -395,7 +919,7 @@ onBeforeUnmount(() => {
         </div>
         <div class="mi">
           <h3 class="up">{{ sel.name }}</h3>
-          <div>{{ sel.price }} DT</div>
+          <div>{{ formatDT(sel.price) }}</div>
           <p class="description">{{ sel.desc }}</p>
           <button class="btn up" @click="add(sel); sel = null">Ajouter au panier</button>
         </div>
@@ -404,36 +928,25 @@ onBeforeUnmount(() => {
   </Transition>
 
   <Transition name="f">
-    <div v-if="cartOpen || searchOpen" class="ov" @click="cartOpen = false; searchOpen = false" />
+    <div v-if="cartOpen" class="ov" @click="cartOpen = false" />
   </Transition>
 
   <Transition name="s">
     <aside v-if="cartOpen" class="dr cart-drawer">
-      <div class="dh"><span class="up">Panier ({{ count }})</span><button class="x" @click="cartOpen = false">×</button></div>
+      <div class="dh"><span class="up">{{ tr('Panier', 'Cart', 'السلة') }} ({{ count }})</span><button class="x" @click="cartOpen = false">×</button></div>
       <div class="its">
-        <p v-if="!cart.length" class="empty-cart">Votre panier est vide.</p>
+        <p v-if="!cart.length" class="empty-cart">{{ tr('Votre panier est vide.', 'Your cart is empty.', 'سلتك فارغة.') }}</p>
         <div v-for="item in cart" :key="item.id" class="it">
-          <div><span class="up">{{ item.name }}</span><br /><small>{{ item.price }} DT</small></div>
+          <div><span class="up">{{ productName(item) }}</span><br /><small>{{ formatDT(item.price) }}</small></div>
           <button @click="dec(item)">−</button>{{ item.qty }}<button @click="item.qty++">+</button>
           <button class="remove-item" :aria-label="`Supprimer ${item.name} du panier`" title="Supprimer" @click="removeFromCart(item)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
           </button>
         </div>
       </div>
-      <p class="up total">Total : {{ total }} DT</p>
-      <a v-if="cart.length" class="btn up" :href="order()" target="_blank" rel="noopener">Commander</a>
+      <p class="up total">{{ tr('Total', 'Total', 'المجموع') }} : {{ total }} DT</p>
+      <button v-if="cart.length" class="btn up" type="button" @click="goCheckout">{{ tr('Commander', 'Checkout', 'إتمام الطلب') }}</button>
     </aside>
   </Transition>
 
-  <Transition name="s">
-    <aside v-if="searchOpen" class="dr">
-      <div class="dh"><span class="up">Rechercher</span><button class="x" @click="searchOpen = false">×</button></div>
-      <input v-model="q" class="si" placeholder="Un produit…" autofocus />
-      <div class="its">
-        <div v-for="product in found" :key="product.id" class="it search-result" @click="openProduct(product); searchOpen = false">
-          <div><span class="up">{{ product.name }}</span><br /><small>{{ product.price }} DT</small></div>
-        </div>
-      </div>
-    </aside>
-  </Transition>
 </template>
