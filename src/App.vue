@@ -6,6 +6,27 @@ import { supabase } from './lib/supabase'
 
 const web3FormsAccessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '6c168564-e5ee-44b6-9e16-ad8001321ddb'
 
+const heroVideoEl = ref(null)
+let heroVideoRetries = 0
+let heroVideoRetryTimer = null
+
+const playHeroVideo = () => {
+  const video = heroVideoEl.value
+  if (!video) return
+  video.muted = true
+  video.defaultMuted = true
+  video.playsInline = true
+  const playback = video.play()
+  if (playback?.catch) {
+    playback.catch(() => {
+      if (heroVideoRetries >= 12) return
+      heroVideoRetries += 1
+      window.clearTimeout(heroVideoRetryTimer)
+      heroVideoRetryTimer = window.setTimeout(playHeroVideo, 250)
+    })
+  }
+}
+
 const cfg = {
   intro: 'Soins visage, corps & cheveux',
   about:
@@ -801,6 +822,7 @@ const onScroll = () => {
 }
 
 onMounted(() => {
+  playHeroVideo()
   promotionClock = window.setInterval(() => { clockNow.value = Date.now() }, 1000)
   window.addEventListener('popstate', syncRoute)
   window.addEventListener('scroll', onScroll, { passive: true })
@@ -825,6 +847,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.clearTimeout(heroVideoRetryTimer)
   window.clearInterval(promotionClock)
   window.removeEventListener('popstate', syncRoute)
   window.removeEventListener('scroll', onScroll)
@@ -919,7 +942,7 @@ onBeforeUnmount(() => {
   </section>
   <div v-else>
   <section id="top" class="hero">
-    <video v-if="cfg.heroVideo" :src="cfg.heroVideo" autoplay muted loop playsinline />
+    <video v-if="cfg.heroVideo" ref="heroVideoEl" :src="cfg.heroVideo" autoplay muted loop playsinline webkit-playsinline x5-playsinline preload="auto" disablepictureinpicture @loadeddata="playHeroVideo" @canplay="playHeroVideo" />
     <div class="hin">
       <h1><span><i>Love your</i></span><span><i>skin</i></span></h1>
       <p class="up">{{ tr(cfg.intro, 'Face, body & hair care', 'العناية بالوجه والجسم والشعر') }}</p>
