@@ -705,5 +705,16 @@ onBeforeUnmount(() => {
 .account-hint { margin: 12px 0; color: #666; font-size: .86rem; }
 .account-error { margin: 12px 0; color: #b42318; }
 .account-message { margin: 12px 0; color: #176b36; }
-@media (max-width: 640px) { .account-admin-row { flex-wrap: wrap; } .account-form-row { grid-template-columns: 1fr; } .account-summary { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 640px) {
+  .account-page { padding: calc(var(--header-height) + 18px) 14px 60px; }
+  .account-card { padding: 18px 14px; }
+  .account-admin-row { flex-wrap: wrap; }
+  .account-form-row { grid-template-columns: 1fr; }
+  .account-summary { align-items: flex-start; flex-direction: column; }
+  .account-actions, .account-status, .account-login-links { flex-wrap: wrap; }
+  .account-admin-row img { width: 44px; height: 44px; }
+  .account-admin-row > div { min-width: 0; flex-basis: calc(100% - 60px); }
+  .account-image-preview { width: 100%; max-width: 140px; height: auto; aspect-ratio: 1 / 1; }
+  .account-secondary, .account-danger { min-height: 44px; }
+}
 </style>
