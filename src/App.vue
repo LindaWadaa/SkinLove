@@ -57,7 +57,7 @@ const cats = ref([
     productIds: [12, 13],
   },
   {
-    id: 'routine-coup-eclat', title: 'Routine coup d’éclat',
+    id: 'routine-coup-eclat', title: 'Routine éclaircissante',
     items: [
       { id: 5, name: 'Nova Pamplemousse — Mousse nettoyante visage', price: 38, desc: 'Nettoie en douceur sans dessécher.', img: '/img1.png' },
       { id: 1, name: 'Nova Glow — Sérum anti-taches', price: 64, desc: 'Sérum concentré pour un teint lumineux et unifié.', img: '/img4.png' },
@@ -123,7 +123,7 @@ const categoryLabel = (category) => {
   if (!category) return ''
   const labels = {
     nouveautes: { en: 'New arrivals', ar: 'منتجات جديدة' },
-    'routine-coup-eclat': { en: 'Radiance routine', ar: 'روتين الإشراقة' },
+    'routine-coup-eclat': { en: 'Brightening routine', ar: 'روتين التفتيح' },
     packs: { en: 'Packs', ar: 'الباقات' },
     'routine-brillance': { en: 'Hair care routine', ar: 'روتين العناية بالشعر' },
     'soin-anti-chute': { en: 'Anti-hair loss care', ar: 'العناية المضادة لتساقط الشعر' },
