@@ -64,7 +64,6 @@ header.hide { transform: translateY(-100%); }
 @media (max-width: 600px) {
   .bar { gap: 6px; }
   .right { gap: 6px; }
-  .right .account-header-button { display: none; }
   .language-select { min-width: 68px; width: 68px; padding-inline: 2px; font-size: .64rem; }
   .icon-button { width: 28px; height: 28px; }
   .icon-button svg { width: 19px; height: 19px; }
