@@ -1,6 +1,8 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import logo from './assets/logo.png'
+import AccountPage from './components/AccountPage.vue'
+import { supabase } from './lib/supabase'
 
 const web3FormsAccessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '6c168564-e5ee-44b6-9e16-ad8001321ddb'
 
@@ -30,6 +32,7 @@ const cats = ref([
       { id: 18, name: 'Masque brillance', price: 26, desc: 'Masque hydratant et nourrissant qui aide à adoucir les cheveux, faciliter le démêlage et améliorer leur souplesse et leur brillance.', img: '/333.png' },
       { id: 19, name: 'Sérum brillance', price: 30, desc: 'Lisse les cheveux, aide à réduire les frisottis et apporte douceur et brillance.', img: '/22.png' },
     ],
+    productIds: [12, 13],
   },
   {
     id: 'routine-coup-eclat', title: 'Routine coup d’éclat',
@@ -46,10 +49,11 @@ const cats = ref([
     { id: 12, name: 'Pack Hair care — 4 produits', price: 84.7, off: 30, freeShipping: true, desc: '4 soins capillaires avec un chouchou et un dermaroller offerts. Livraison gratuite.', img: '/55.png', gallery: ['/55.png', '/1.png'] },
     { id: 13, name: 'Pack routine cheveux essentiel — 3 produits', price: 60.8, off: 20, desc: 'Shampooing brillance, masque brillance et sérum brillance pour nettoyer, nourrir et faire briller les cheveux.', img: '/image.png', gallery: ['/image.png', '/Gemini_Generated_Image_vh1z25vh1z25vh1z.jpg'] },
   ] },
-  { id: 'routine-brillance', title: 'Routine brillance', productIds: [16, 18, 19] },
+  { id: 'routine-brillance', title: 'Routine capillaire', productIds: [16, 18, 19] },
   { id: 'soin-anti-chute', title: 'Soin anti-chute', productIds: [17] },
   { id: 'promotions', title: 'Promotions' },
 ])
+const activeCategoryId = ref('nouveautes')
 
 const featuredProducts = [
   {
@@ -99,7 +103,7 @@ const categoryLabel = (category) => {
     nouveautes: { en: 'New arrivals', ar: 'منتجات جديدة' },
     'routine-coup-eclat': { en: 'Radiance routine', ar: 'روتين الإشراقة' },
     packs: { en: 'Packs', ar: 'الباقات' },
-    'routine-brillance': { en: 'Shine routine', ar: 'روتين اللمعان' },
+    'routine-brillance': { en: 'Hair care routine', ar: 'روتين العناية بالشعر' },
     'soin-anti-chute': { en: 'Anti-hair loss care', ar: 'العناية المضادة لتساقط الشعر' },
     promotions: { en: 'Promotions', ar: 'التخفيضات' },
   }
@@ -430,11 +434,125 @@ const promotionCountdown = computed(() => {
 const promotionsExpired = computed(() => clockNow.value >= promotionEndsAt)
 const categoryProducts = (category) => {
   if (category.id === 'promotions') return products.value.filter((product) => product.off && product.img)
-  const source = category.items || category.productIds.map((id) => products.value.find((product) => product.id === id)).filter(Boolean)
-  return source.map((item) => products.value.find((product) => product.id === item.id)).filter(Boolean)
+  const source = [
+    ...(category.items || []),
+    ...(category.productIds || []).map((id) => products.value.find((product) => product.id === id)).filter(Boolean),
+  ]
+  return [...new Set(source.map((item) => products.value.find((product) => product.id === item.id)).filter(Boolean))]
+}
+const activeCategory = computed(() => cats.value.find((category) => category.id === activeCategoryId.value))
+const activeCategoryProducts = computed(() => activeCategory.value ? categoryProducts(activeCategory.value).filter((product) => product.img) : [])
+const selectCategory = (categoryId) => { activeCategoryId.value = categoryId }
+const refreshCatalog = async () => {
+  if (!supabase) return
+  const { data, error } = await supabase.from('products').select('*').eq('is_active', true).order('id')
+  if (error) { console.error('Supabase catalog load failed:', error.message); return }
+  if (!data?.length) return
+  const dbProducts = data.map((row) => {
+    const price = Number(row.price_tnd)
+    const compareAt = row.compare_at_tnd == null ? null : Number(row.compare_at_tnd)
+    return {
+      id: Number(row.id),
+      name: row.name,
+      desc: row.description,
+      price,
+      off: compareAt && compareAt > price ? Math.round((1 - price / compareAt) * 100) : undefined,
+      img: row.image_url,
+      gallery: row.gallery_urls?.length ? row.gallery_urls : null,
+      freeShipping: row.free_shipping,
+      categoryIds: row.category_ids || [],
+      details: row.details || {},
+    }
+  })
+  cats.value = cats.value.map((category) => ({
+    ...category,
+    items: dbProducts.filter((product) => product.categoryIds.includes(category.id)).map(({ categoryIds, ...product }) => product),
+    productIds: [],
+  }))
+}
+const announcements = ref([])
+const notificationOpen = ref(false)
+const readStoredIds = (key) => {
+  try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')) } catch { return new Set() }
+}
+const persistIds = (key, ids) => localStorage.setItem(key, JSON.stringify([...ids]))
+const seenAnnouncementIds = ref(readStoredIds('skinlove:seen-announcements'))
+const unseenAnnouncementCount = computed(() => announcements.value.filter((offer) => !seenAnnouncementIds.value.has(offer.id)).length)
+const refreshAnnouncements = async () => {
+  if (!supabase) return
+  const { data, error } = await supabase
+    .from('promotion_announcements')
+    .select('id, title, message, published_at')
+    .eq('is_published', true)
+    .order('published_at', { ascending: false })
+    .limit(20)
+  if (error) { console.error('Supabase announcement load failed:', error.message); return }
+  announcements.value = data || []
+}
+const refreshSiteData = () => { refreshCatalog(); refreshAnnouncements(); loadProductRatings() }
+const toggleNotifications = () => {
+  notificationOpen.value = !notificationOpen.value
+  if (!notificationOpen.value || !announcements.value.length) return
+  seenAnnouncementIds.value = new Set([...seenAnnouncementIds.value, ...announcements.value.map((offer) => offer.id)])
+  persistIds('skinlove:seen-announcements', seenAnnouncementIds.value)
+}
+const refreshAuthProfile = async (user) => {
+  authUser.value = user || null
+  authProfile.value = null
+  if (!supabase || !user) return
+  const { data, error } = await supabase.from('profiles').select('id, role, full_name, marketing_opt_in').eq('id', user.id).maybeSingle()
+  if (error) console.error('Supabase profile load failed:', error.message)
+  authProfile.value = data || null
 }
 const currentSlug = ref(window.location.pathname.split('/').filter(Boolean).pop())
 const currentProduct = computed(() => products.value.find((product) => product.slug === currentSlug.value))
+const productRatings = reactive({})
+const reviewRating = ref(0)
+const reviewComment = ref('')
+const reviewError = ref('')
+const reviewMessage = ref('')
+const submittingReview = ref(false)
+const starsFor = (rating) => {
+  const value = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)))
+  return '★'.repeat(value) + '☆'.repeat(5 - value)
+}
+const productRating = (product) => productRatings[product.id] || { average_rating: 4, rating_count: 0 }
+const loadProductRatings = async () => {
+  if (!supabase) return
+  const { data, error } = await supabase.rpc('get_product_rating_summaries')
+  if (error) { console.error('Could not load product ratings:', error.message); return }
+  Object.keys(productRatings).forEach((key) => delete productRatings[key])
+  for (const row of data || []) productRatings[row.product_id] = row
+}
+const submitReview = async () => {
+  if (!supabase || !authUser.value || !currentProduct.value || submittingReview.value) return
+  reviewError.value = ''
+  reviewMessage.value = ''
+  if (!authUser.value.email_confirmed_at) { reviewError.value = 'Confirmez votre adresse e-mail avant de laisser un avis.'; return }
+  if (!reviewRating.value) { reviewError.value = 'Choisissez une note de 1 à 5 étoiles.'; return }
+  submittingReview.value = true
+  try {
+    const { error } = await supabase.rpc('submit_product_review', {
+      p_product_id: currentProduct.value.id,
+      p_rating: reviewRating.value,
+      p_comment: reviewComment.value.trim(),
+    })
+    if (error) throw error
+    reviewMessage.value = 'Merci, votre évaluation a été enregistrée.'
+    reviewComment.value = ''
+    await loadProductRatings()
+  } catch (error) {
+    reviewError.value = error.message || 'Impossible d’enregistrer votre évaluation.'
+  } finally {
+    submittingReview.value = false
+  }
+}
+watch(() => currentProduct.value?.id, () => {
+  reviewRating.value = 0
+  reviewComment.value = ''
+  reviewError.value = ''
+  reviewMessage.value = ''
+})
 const productLanguage = computed(() => siteLanguage.value)
 const currentLocalizedContent = computed(() => {
   if (productLanguage.value === 'ar') {
@@ -450,6 +568,11 @@ const currentLocalizedContent = computed(() => {
 })
 const isProductPage = ref(window.location.pathname.startsWith('/product/'))
 const isCheckout = ref(window.location.pathname === '/checkout' || window.location.pathname === '/checkout/')
+const isAccountRoute = () => /^\/account(\/(verified|reset))?\/?$/.test(window.location.pathname)
+const isAccountPage = ref(isAccountRoute())
+const authUser = ref(null)
+const authProfile = ref(null)
+let authSubscription
 const checkoutForm = reactive({ firstName: '', lastName: '', address: '', city: '', phone: '', email: '' })
 const tunisianCities = ['Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan', 'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'La Manouba', 'Médenine', 'Monastir', 'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan']
 const cityOpen = ref(false)
@@ -476,18 +599,30 @@ const openProduct = (product) => {
   history.pushState({}, '', `/product/${slug}/`)
   currentSlug.value = slug
   productQty.value = 1
+  isAccountPage.value = false
+  isCheckout.value = false
   isProductPage.value = true
   detailTab.value = 'usage'
   productGalleryIndex.value = 0
   sel.value = null
   window.scrollTo(0, 0)
 }
-const goHome = () => { history.pushState({}, '', '/'); currentSlug.value = ''; isProductPage.value = false; isCheckout.value = false; window.scrollTo(0, 0) }
+const goHome = () => { history.pushState({}, '', '/'); currentSlug.value = ''; isProductPage.value = false; isCheckout.value = false; isAccountPage.value = false; window.scrollTo(0, 0) }
+const openAccount = () => {
+  history.pushState({ ...history.state, scrollY: window.scrollY }, '', '/account/')
+  isProductPage.value = false
+  isCheckout.value = false
+  isAccountPage.value = true
+  cartOpen.value = false
+  window.scrollTo(0, 0)
+}
 const goCheckout = () => {
   cartOpen.value = false
   orderSuccess.value = false
   orderError.value = ''
   history.pushState({}, '', '/checkout/')
+  isProductPage.value = false
+  isAccountPage.value = false
   isCheckout.value = true
   window.scrollTo(0, 0)
 }
@@ -521,8 +656,20 @@ const submitCheckout = async () => {
       'Paiement à la livraison',
     ].join('\n'),
   }
-  if (checkoutForm.email) templateParams.email = checkoutForm.email
+  if (checkoutForm.email || authUser.value?.email) templateParams.email = checkoutForm.email || authUser.value.email
+  let savedToAccount = false
   try {
+    if (supabase && authUser.value) {
+      const { error: orderSaveError } = await supabase.rpc('create_customer_order', {
+        p_customer_name: `${checkoutForm.firstName} ${checkoutForm.lastName}`.trim(),
+        p_phone: checkoutForm.phone,
+        p_street_address: checkoutForm.address,
+        p_city: checkoutForm.city,
+        p_items: cart.value.map((item) => ({ product_id: item.id, quantity: item.qty })),
+      })
+      if (orderSaveError) throw orderSaveError
+      savedToAccount = true
+    }
     const response = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -534,27 +681,33 @@ const submitCheckout = async () => {
     orderSuccess.value = true
   } catch (error) {
     console.error('Web3Forms order submission failed:', error)
-    orderError.value = `Erreur Web3Forms : ${error?.message || 'La commande n’a pas pu être envoyée.'}`
+    if (savedToAccount) {
+      orderError.value = 'Votre commande est enregistrée dans votre compte, mais l’e-mail de notification n’a pas pu être envoyé.'
+      cart.value = []
+      orderSuccess.value = true
+    } else {
+      orderError.value = `Erreur : ${error?.message || 'La commande n’a pas pu être envoyée.'}`
+    }
   } finally {
     sendingOrder.value = false
   }
 }
 const openNavCategories = async (item) => {
-  if (isProductPage.value) {
+  if (isProductPage.value || isAccountPage.value || isCheckout.value) {
     goHome()
     await nextTick()
   }
-  const sections = item.categoryIds.map((id) => document.getElementById(id)).filter(Boolean)
-  sections.forEach((section) => {
-    const details = section.querySelector('details.hair-routine')
-    if (details) details.open = true
-  })
-  sections[0]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const targetCategoryId = item.categoryIds.includes('routine-brillance') ? 'routine-brillance' : item.categoryIds[0]
+  if (cats.value.some((category) => category.id === targetCategoryId)) activeCategoryId.value = targetCategoryId
+  await nextTick()
+  document.getElementById('category-catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  document.getElementById(`category-tab-${activeCategoryId.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   mob.value = false
 }
 const syncRoute = (event) => {
   isProductPage.value = window.location.pathname.startsWith('/product/')
   isCheckout.value = window.location.pathname === '/checkout' || window.location.pathname === '/checkout/'
+  isAccountPage.value = isAccountRoute()
   currentSlug.value = isProductPage.value ? window.location.pathname.split('/').filter(Boolean).pop() : ''
   sel.value = null
   nextTick(() => {
@@ -573,7 +726,7 @@ watch(searchOpen, async (opened) => {
 })
 watch(q, (value, previous) => {
   if (searchOpen.value && value && !previous) {
-    if (isProductPage.value || isCheckout.value) goHome()
+    if (isProductPage.value || isCheckout.value || isAccountPage.value) goHome()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 })
@@ -636,7 +789,10 @@ let promotionClock
 const observeAnimatedElements = () =>
   document.querySelectorAll('.card, .rv, .featured-card').forEach((element) => intersectionObserver?.observe(element))
 
-watch(isProductPage, () => nextTick(observeAnimatedElements))
+watch([isProductPage, isCheckout, isAccountPage], () => {
+  notificationOpen.value = false
+  nextTick(observeAnimatedElements)
+})
 
 const onScroll = () => {
   const currentScroll = window.scrollY
@@ -655,6 +811,17 @@ onMounted(() => {
 
   observeAnimatedElements()
   window.setTimeout(observeAnimatedElements, 300)
+  if (supabase) {
+    refreshSiteData()
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) console.error('Supabase session restore failed:', error.message)
+      return refreshAuthProfile(data.session?.user || null)
+    })
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      window.setTimeout(() => refreshAuthProfile(session?.user || null), 0)
+    })
+    authSubscription = data.subscription
+  }
 })
 
 onBeforeUnmount(() => {
@@ -662,10 +829,13 @@ onBeforeUnmount(() => {
   window.removeEventListener('popstate', syncRoute)
   window.removeEventListener('scroll', onScroll)
   intersectionObserver?.disconnect()
+  authSubscription?.unsubscribe()
 })
 </script>
 
 <template>
+  <div v-if="notificationOpen" class="notification-backdrop" @click="notificationOpen = false"></div>
+
   <header :class="{ hide: hidden }">
     <div class="bar">
       <button class="burger" aria-label="Menu" @click="mob = true">☰</button>
@@ -677,8 +847,32 @@ onBeforeUnmount(() => {
       </a>
       <div class="right up">
         <a class="promo-link" href="#promotions" @click.prevent="openNavCategories({ categoryIds: ['promotions'] })">{{ tr('Promotions', 'Promotions', 'التخفيضات') }}</a>
+        <div class="notification-wrap">
+          <button class="icon-button" type="button" :aria-label="tr('Notifications', 'Notifications', 'الإشعارات')" :title="tr('Notifications', 'Notifications', 'الإشعارات')" @click="toggleNotifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>
+            <span v-if="unseenAnnouncementCount" class="notification-badge">{{ unseenAnnouncementCount }}</span>
+          </button>
+          <Transition name="f">
+            <div v-if="notificationOpen" class="notification-panel">
+              <div class="notification-head">
+                <span class="up">{{ tr('Notifications', 'Notifications', 'الإشعارات') }}</span>
+                <button class="notification-close" type="button" :aria-label="tr('Fermer', 'Close', 'إغلاق')" @click="notificationOpen = false">×</button>
+              </div>
+              <template v-if="announcements.length">
+                <div v-for="offer in announcements" :key="offer.id" class="notification-item">
+                  <strong>{{ offer.title }}</strong>
+                  <p>{{ offer.message }}</p>
+                </div>
+              </template>
+              <p v-else class="notification-empty">{{ tr('Aucune nouvelle offre.', 'No new offers.', 'لا توجد عروض جديدة.') }}</p>
+            </div>
+          </Transition>
+        </div>
         <button v-if="!searchOpen" class="icon-button" :aria-label="tr('Rechercher', 'Search', 'بحث')" :title="tr('Rechercher', 'Search', 'بحث')" @click="searchOpen = true">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 5 5" /></svg>
+        </button>
+        <button v-if="!searchOpen" class="icon-button account-header-button" type="button" :aria-label="tr('Mon compte', 'My account', 'حسابي')" :title="tr('Mon compte', 'My account', 'حسابي')" @click="openAccount">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg>
         </button>
         <select v-model="siteLanguage" class="language-select" :aria-label="tr('Choisir la langue', 'Choose language', 'اختر اللغة')" title="Langue / Language / اللغة">
           <option value="fr">Français</option>
@@ -698,15 +892,18 @@ onBeforeUnmount(() => {
   </header>
 
   <Transition name="f">
-    <div v-if="mob" class="mob" @click="mob = false">
-      <button class="mob-close" aria-label="Fermer le menu" @click.stop="mob = false">×</button>
+    <div v-if="mob" class="mob-overlay" @click.self="mob = false">
+      <nav class="mob" :aria-label="tr('Navigation mobile', 'Mobile navigation', 'Mobile navigation')">
+        <button class="mob-close" :aria-label="tr('Fermer le menu', 'Close menu', 'Close menu')" @click="mob = false">&#215;</button>
         <a v-for="item in navItems" :key="`${item.label}-${item.href}`" :href="item.href" @click.prevent="openNavCategories(item)">{{ navLabel(item.label) }}</a>
-      <a href="#promotions" @click.prevent="openNavCategories({ categoryIds: ['promotions'] })">Promotions</a>
-      <a href="#contact">Contact</a>
+        <a href="#promotions" @click.prevent="openNavCategories({ categoryIds: ['promotions'] })">{{ tr('Promotions', 'Promotions', 'Promotions') }}</a>
+        <a href="#contact" @click="mob = false">{{ tr('Contact', 'Contact', 'Contact') }}</a>
+        <a href="/account/" @click.prevent="mob = false; openAccount()">{{ tr('Mon compte', 'My account', 'حسابي') }}</a>
+      </nav>
     </div>
   </Transition>
 
-  <main v-if="!isProductPage && !isCheckout">
+  <main v-if="!isProductPage && !isCheckout && !isAccountPage">
   <section v-if="searchOpen && q.trim()" class="home-search-results">
     <h1>{{ tr('Résultats de recherche', 'Search results', 'نتائج البحث') }}</h1>
     <p v-if="!found.length" class="home-search-empty">{{ tr('Aucun produit trouvé.', 'No products found.', 'لم يتم العثور على منتجات.') }}</p>
@@ -715,6 +912,7 @@ onBeforeUnmount(() => {
         <img v-if="product.img" :src="product.img" :alt="productName(product)" loading="lazy" />
         <div v-else class="home-search-placeholder">SKINLOVE</div>
         <h2>{{ productName(product) }}</h2>
+        <div class="card-rating"><span class="rating-stars" :aria-label="`${Number(productRating(product).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(product).average_rating) }}</span></div>
         <p>{{ formatDT(product.price) }}</p>
       </article>
     </div>
@@ -725,41 +923,43 @@ onBeforeUnmount(() => {
     <div class="hin">
       <h1><span><i>Love your</i></span><span><i>skin</i></span></h1>
       <p class="up">{{ tr(cfg.intro, 'Face, body & hair care', 'العناية بالوجه والجسم والشعر') }}</p>
-      <a class="cta up" href="#routine-coup-eclat">{{ tr('Découvrir', 'Discover', 'اكتشفي') }}</a>
+      <a class="cta up" href="#routine-coup-eclat" @click.prevent="openNavCategories({ categoryIds: ['routine-coup-eclat'] })">{{ tr('Découvrir', 'Discover', 'اكتشفي') }}</a>
     </div>
   </section>
 
   <div class="mq up"><div>{{ tick }}{{ tick }}</div></div>
 
-  <section v-for="category in cats" :id="category.id" :key="category.id" class="cat">
-    <div class="hair-accordion">
-      <details class="hair-routine">
-        <summary class="hair-routine-toggle">
-          <span class="hair-chevron" aria-hidden="true"></span>
-          <span class="hair-routine-heading">
-            <span class="hair-routine-title">{{ categoryLabel(category) }}</span>
-            <span v-if="category.id === 'nouveautes'" class="new-badge"><span aria-hidden="true">•</span> NEW</span>
-          </span>
-          <span class="hair-routine-actions">
-            <span v-if="category.id === 'promotions'" class="promo-countdown" aria-live="off">{{ promotionCountdown }}</span>
-            <span class="hair-routine-symbol" aria-hidden="true"><span class="routine-open">+</span><span class="routine-close">×</span></span>
-          </span>
-        </summary>
-        <div class="hair-routine-content">
-
-          <article v-for="product in categoryProducts(category).filter((item) => item.img)" :key="product.id" class="card in" @click="openProduct(products.find((item) => item.id === product.id))">
-            <div class="img">
-              <img :src="product.img" :alt="productName(product)" loading="lazy" />
-              <span v-if="product.off" class="badge up">-{{ product.off }}%</span>
-            </div>
-            <div class="nm up">{{ productName(product) }}</div>
-            <div class="pr">{{ formatDT(product.price) }}<s v-if="product.off">{{ formatDT(Math.round(product.price / (1 - product.off / 100))) }}</s></div>
-            <p v-if="product.freeShipping && product.off" class="promo-free-shipping">{{ tr('Livraison gratuite', 'Free delivery', 'توصيل مجاني') }}</p>
-            <p v-if="product.id === 12 && product.off" class="promo-gifts">{{ tr('Chouchou et dermaroller offerts', 'Scrunchie and derma roller included', 'هدية: ربطة شعر وديرمارولر') }}</p>
-          </article>
-        </div>
-      </details>
-    </div>
+  <section id="category-catalogue" class="category-catalogue">
+    <nav class="category-tabs" role="group" :aria-label="tr('Categories de produits', 'Product categories', 'Product categories')">
+      <button
+        v-for="category in cats"
+        :id="`category-tab-${category.id}`"
+        :key="category.id"
+        class="category-tab"
+        :class="{ selected: activeCategoryId === category.id }"
+        type="button"
+        :aria-pressed="activeCategoryId === category.id"
+        aria-controls="category-products"
+        @click="selectCategory(category.id)"
+      >
+        <span class="category-tab-title">{{ categoryLabel(category) }}</span>
+      </button>
+    </nav>
+    <section v-if="activeCategory" id="category-products" class="category-products" role="region" :aria-labelledby="`category-tab-${activeCategory.id}`">
+      <div class="hair-routine-content category-product-grid">
+        <article v-for="product in activeCategoryProducts" :key="product.id" class="card in" @click="openProduct(products.find((item) => item.id === product.id))">
+          <div class="img">
+            <img :src="product.img" :alt="productName(product)" loading="lazy" />
+            <span v-if="product.off" class="badge up">-{{ product.off }}%</span>
+          </div>
+          <div class="nm up">{{ productName(product) }}</div>
+          <div class="card-rating"><span class="rating-stars" :aria-label="`${Number(productRating(product).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(product).average_rating) }}</span></div>
+          <div class="pr">{{ formatDT(product.price) }}<s v-if="product.off">{{ formatDT(Math.round(product.price / (1 - product.off / 100))) }}</s></div>
+          <p v-if="product.freeShipping && product.off" class="promo-free-shipping">{{ tr('Livraison gratuite', 'Free delivery', '????? ?????') }}</p>
+          <p v-if="product.id === 12 && product.off" class="promo-gifts">{{ tr('Chouchou et dermaroller offerts', 'Scrunchie and derma roller included', '????: ???? ??? ??????????') }}</p>
+        </article>
+      </div>
+    </section>
   </section>
   </div>
   </main>
@@ -834,6 +1034,7 @@ onBeforeUnmount(() => {
       <div class="product-info">
         <span class="up">SkinLove Cosmetic</span>
         <h1>{{ currentLocalizedContent?.title || currentProduct.title || productName(currentProduct) }}</h1>
+        <div class="card-rating"><span class="rating-stars" :aria-label="`${Number(productRating(currentProduct).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(currentProduct).average_rating) }}</span></div>
         <p v-if="currentLocalizedContent?.indications" class="product-description"><strong>{{ tr('INDICATIONS', 'INDICATIONS', 'دواعي الاستعمال') }}</strong><br />{{ currentLocalizedContent.indications }}</p>
         <p v-else class="product-description">{{ productDescription(currentProduct) }}</p>
         <strong class="product-price">{{ formatDT(currentProduct.price) }}</strong>
@@ -853,16 +1054,40 @@ onBeforeUnmount(() => {
         <button role="tab" :aria-selected="detailTab === 'usage'" :class="{ active: detailTab === 'usage' }" @click="detailTab = 'usage'">{{ tr('MODE D’EMPLOI', 'DIRECTIONS', 'طريقة الاستعمال') }}</button>
         <button v-if="currentLocalizedContent?.precautions" role="tab" :aria-selected="detailTab === 'precautions'" :class="{ active: detailTab === 'precautions' }" @click="detailTab = 'precautions'">{{ tr('PRÉCAUTIONS', 'PRECAUTIONS', 'الاحتياطات') }}</button>
         <button v-if="currentLocalizedContent?.composition || currentProduct.composition" role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSITION (INCI)', 'INGREDIENTS (INCI)', 'المكونات (INCI)') }}</button>
+        <button role="tab" :aria-selected="detailTab === 'avis'" :class="{ active: detailTab === 'avis' }" @click="detailTab = 'avis'">{{ tr('AVIS', 'REVIEWS', 'التقييمات') }}</button>
       </nav>
       <div class="detail-content" role="tabpanel">
         <p v-if="detailTab === 'usage'">{{ currentLocalizedContent?.directions || currentProduct.usage || tr(`Utiliser ${currentProduct.name.toLowerCase()} selon votre routine de soin habituelle.`, `Use ${productName(currentProduct).toLowerCase()} as part of your usual care routine.`, `استخدم ${productName(currentProduct)} ضمن روتين العناية المعتاد.`) }}</p>
         <p v-else-if="detailTab === 'precautions'">{{ currentLocalizedContent?.precautions }}</p>
-        <p v-else>{{ currentLocalizedContent?.composition || currentProduct.composition || tr('La composition détaillée sera bientôt disponible.', 'Detailed ingredients will be available soon.', 'ستتوفر قائمة المكونات التفصيلية قريبًا.') }}</p>
+        <p v-else-if="detailTab === 'composition'">{{ currentLocalizedContent?.composition || currentProduct.composition || tr('La composition détaillée sera bientôt disponible.', 'Detailed ingredients will be available soon.', 'ستتوفر قائمة المكونات التفصيلية قريبًا.') }}</p>
+        <div v-else class="reviews-tab">
+          <div class="rating-summary">
+            <span class="rating-stars" :aria-label="`${Number(productRating(currentProduct).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(currentProduct).average_rating) }}</span>
+            <strong>{{ Number(productRating(currentProduct).average_rating).toFixed(1) }} / 5</strong>
+            <span v-if="productRating(currentProduct).rating_count">{{ productRating(currentProduct).rating_count }} {{ tr('avis', 'reviews', 'تقييمات') }}</span>
+          </div>
+          <form v-if="authUser" class="review-form" @submit.prevent="submitReview">
+            <label>{{ tr('Votre note', 'Your rating', 'تقييمك') }}</label>
+            <div class="review-stars" role="group" :aria-label="tr('Choisissez une note de 1 à 5', 'Choose a rating from 1 to 5', 'اختر تقييمًا من 1 إلى 5')">
+              <button v-for="star in 5" :key="star" type="button" :aria-label="`${star} / 5`" :aria-pressed="reviewRating === star" @click="reviewRating = star">{{ star <= reviewRating ? '★' : '☆' }}</button>
+            </div>
+            <label>{{ tr('Commentaire (facultatif)', 'Comment (optional)', 'تعليق (اختياري)') }}<textarea v-model="reviewComment" maxlength="2000" rows="3" /></label>
+            <p v-if="reviewError" class="review-error" role="alert">{{ reviewError }}</p>
+            <p v-if="reviewMessage" class="review-success" role="status">{{ reviewMessage }}</p>
+            <button class="btn" type="submit" :disabled="submittingReview || !authUser.email_confirmed_at">{{ submittingReview ? tr('Enregistrement…', 'Saving…', 'جارٍ الحفظ…') : tr('Envoyer mon avis', 'Submit my review', 'إرسال تقييمي') }}</button>
+          </form>
+          <div v-else class="review-login-prompt">
+            <p>{{ tr('Connectez-vous avec une adresse e-mail vérifiée pour évaluer ce produit.', 'Sign in with a verified email to rate this product.', 'سجل الدخول ببريد إلكتروني مؤكد لتقييم هذا المنتج.') }}</p>
+            <button class="account-secondary" type="button" @click="openAccount">{{ tr('Se connecter', 'Sign in', 'تسجيل الدخول') }}</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer v-if="!isProductPage && !isCheckout" id="contact">
+  <AccountPage v-if="isAccountPage" :supabase="supabase" :categories="cats" @home="goHome" @catalog-changed="refreshSiteData" />
+
+  <footer v-if="!isProductPage && !isCheckout && !isAccountPage" id="contact">
     <div class="fg">
       <div class="rv">
         <div class="fl">SKINLOVE</div>
