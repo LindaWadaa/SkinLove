@@ -70,12 +70,20 @@ const cats = ref([
     { id: 11, name: 'Routine anti-imperfections', price: 92, off: 19, desc: 'Une routine ciblée pour une peau nette.' },
     { id: 12, name: 'Pack Hair care — 4 produits', price: 84.7, off: 30, freeShipping: true, desc: '4 soins capillaires avec un chouchou et un dermaroller offerts. Livraison gratuite.', img: '/55.png', gallery: ['/55.png', '/1.png'] },
     { id: 13, name: 'Pack routine cheveux essentiel — 3 produits', price: 60.8, off: 20, desc: 'Shampooing brillance, masque brillance et sérum brillance pour nettoyer, nourrir et faire briller les cheveux.', img: '/image.png', gallery: ['/image.png', '/Gemini_Generated_Image_vh1z25vh1z25vh1z.jpg'] },
+    { id: 20, name: 'Pack routine éclaircissante', price: 155, desc: 'Pack combinant Nova Glow — Sérum anti-taches, Nova Pamplemousse — Mousse nettoyante visage et Nova Radiance — Crème correctrice anti-taches.', img: '/skincare.png' },
   ] },
   { id: 'routine-brillance', title: 'Routine capillaire', productIds: [16, 18, 19] },
   { id: 'soin-anti-chute', title: 'Soin anti-chute', productIds: [17] },
   { id: 'promotions', title: 'Promotions' },
 ])
-const activeCategoryId = ref('nouveautes')
+
+const openCategories = ref(new Set(cats.value.map((category) => category.id)))
+const toggleCategory = (categoryId) => {
+  const next = new Set(openCategories.value)
+  if (next.has(categoryId)) next.delete(categoryId)
+  else next.add(categoryId)
+  openCategories.value = next
+}
 
 const featuredProducts = [
   {
@@ -137,12 +145,14 @@ const localizedProductNames = {
     5: 'Nova Grapefruit — Facial Cleansing Foam', 6: 'Nova Radiance — Corrective Anti-Dark Spot Cream', 8: 'Anti-Dark Spot Sunscreen SPF 50+',
     10: 'Skincare Pack', 11: 'Anti-Blemish Routine', 12: 'Hair Care Pack — 4 Products', 13: 'Essential Hair Care Routine — 3 Products',
     16: 'Shine Shampoo', 17: 'Anti-Hair Loss Lotion', 18: 'Shine Hair Mask', 19: 'Shine Hair Serum',
+    20: 'Brightening Routine Pack',
   },
   ar: {
     1: 'نوفا غلو — سيروم مضاد للبقع الداكنة', 2: 'بلسم شفاه ممتلئ', 3: 'ثنائي أقنعة الوجه', 4: 'رذاذ الوجه',
     5: 'نوفا جريب فروت — رغوة تنظيف الوجه', 6: 'نوفا راديانس — كريم مصحح للبقع الداكنة', 8: 'واقي شمس مضاد للبقع SPF 50+',
     10: 'باقة العناية بالبشرة', 11: 'روتين مضاد للشوائب', 12: 'باقة العناية بالشعر — 4 منتجات', 13: 'باقة العناية الأساسية بالشعر — 3 منتجات',
     16: 'شامبو اللمعان', 17: 'مستحضر مضاد لتساقط الشعر', 18: 'قناع لمعان الشعر', 19: 'سيروم لمعان الشعر',
+    20: 'باقة روتين التفتيح',
   },
 }
 const productName = (product) => localizedProductNames[siteLanguage.value]?.[product.id] || product.name
@@ -150,10 +160,12 @@ const localizedDescriptions = {
   en: {
     2: 'Hydrates and plumps the lips with a glossy finish.', 3: 'Two masks for refreshed and soothed skin.', 4: 'Instant freshness and lightweight hydration.',
     8: 'High protection with an invisible finish.', 10: 'Skincare pack at 50% off with free delivery.', 11: 'A targeted routine for clearer-looking skin.',
+    20: 'Brightening routine pack combining Nova Glow serum, Nova Pamplemousse cleansing foam and Nova Radiance cream.',
   },
   ar: {
     2: 'يرطب الشفاه ويمنحها مظهرًا ممتلئًا ولامعًا.', 3: 'قناعا وجه لبشرة منتعشة وهادئة.', 4: 'انتعاش فوري وترطيب خفيف.',
     8: 'حماية عالية بلمسة غير مرئية.', 10: 'باقة عناية بالبشرة بخصم 50٪ مع توصيل مجاني.', 11: 'روتين مخصص لبشرة أكثر صفاءً.',
+    20: 'باقة روتين التفتيح تضم سيروم نوفا غلو ورغوة نوفا جريب فروت وكريم نوفا راديانس.',
   },
 }
 const productDescription = (product) => localizedDescriptions[siteLanguage.value]?.[product.id] || product.desc
@@ -235,8 +247,15 @@ const productDetails = {
     content: {
       fr: {
         title: 'Nova Radiance — Crème correctrice anti-taches',
-        indications: 'Crème visage destinée aux peaux présentant des taches pigmentaires et un teint irrégulier. Aide à améliorer l’apparence des taches et à unifier et illuminer le teint.',
-        directions: 'Appliquer une petite quantité sur une peau propre et sèche, matin et/ou soir. Masser délicatement jusqu’à absorption complète. En journée, utiliser une protection solaire SPF 30 ou 50.',
+        indications: 'Crème visage destinée aux peaux présentant des taches pigmentaires, un teint irrégulier et un manque d’éclat. Aide à atténuer l’apparence des taches et à unifier le teint.',
+        directions: 'Appliquer matin et/ou soir sur une peau propre et sèche, sur le visage ou les zones concernées. Le matin, compléter avec une protection solaire SPF 50+.',
+        composants: [
+          'Alpha-Arbutine (2 %) : aide à réduire l’apparence des taches pigmentaires.',
+          'Niacinamide (3 %) : aide à unifier le teint et à améliorer l’apparence de la peau.',
+          'Réglisse (0,5 %) : aide à apaiser la peau et à atténuer l’apparence des taches.',
+          'Huile d’Amande douce : nourrit et adoucit la peau.',
+          'Vitamine E : contribue à protéger la peau contre le stress oxydatif.',
+        ],
         precautions: 'Usage externe uniquement. Éviter le contact avec les yeux. En cas de contact, rincer abondamment à l’eau. Ne pas appliquer sur une peau irritée ou lésée. En cas d’irritation, arrêter l’utilisation.',
       },
       en: {
@@ -322,8 +341,15 @@ const productDetails = {
     content: {
       fr: {
         title: 'Masque capillaire hydratant et nourrissant',
-        indications: 'Aide à adoucir les cheveux, faciliter le démêlage et améliorer leur souplesse et leur brillance.',
+        indications: 'Masque capillaire destiné aux cheveux secs, déshydratés et ternes. Aide à nourrir, hydrater et adoucir les cheveux tout en facilitant le démêlage.',
         directions: 'Après le shampooing, appliquer sur les longueurs et les pointes des cheveux humides. Laisser agir 3 à 5 minutes, puis rincer abondamment.',
+        composants: [
+          'Aloe Vera : hydrate et adoucit.',
+          'Huile de Coco : nourrit et limite la sécheresse.',
+          'Huile d’Amande douce : apporte douceur et brillance.',
+          'Panthénol (Vitamine B5) : aide à maintenir l’hydratation et améliore la souplesse.',
+          'Extrait d’Avoine : adoucit et apporte du confort aux cheveux.',
+        ],
         composition: 'Aqua, Aloe Barbadensis Leaf Juice, Cetearyl Alcohol, Behentrimonium Methosulfate, Cocos Nucifera Oil, Prunus Amygdalus Dulcis Oil, Glycerin, Avena Sativa Kernel Extract, Prunus Amygdalus Dulcis Seed Extract, Panthenol, Cera Alba, Polyquaternium-10, Parfum, Tocopherol, Methylchloroisothiazolinone, Methylisothiazolinone, Lactic Acid.',
       },
       en: {
@@ -380,6 +406,31 @@ const productDetails = {
         title: 'Essential Hair Care Routine — 3 Products',
         indications: 'An essential hair care routine including shine shampoo, shine hair mask, and shine serum. 60.800 DT instead of 76 DT (20% off).',
         directions: 'Use each product according to its instructions. Apply the mask after shampooing, then use the serum on the lengths and ends.',
+      },
+    },
+  },
+  20: {
+    title: 'Pack routine éclaircissante',
+    content: {
+      fr: {
+        title: 'Pack routine éclaircissante',
+        indications: 'Pack réunissant Nova Glow — Sérum anti-taches, Nova Pamplemousse — Mousse nettoyante visage et Nova Radiance — Crème correctrice anti-taches.',
+        directions: 'Nettoyer le visage avec la mousse, appliquer le sérum sur une peau propre et sèche, puis compléter avec la crème correctrice. Le matin, terminer avec une protection solaire SPF 50+.',
+        composants: [
+          'Nova Glow — Sérum anti-taches',
+          'Nova Pamplemousse — Mousse nettoyante visage',
+          'Nova Radiance — Crème correctrice anti-taches',
+        ],
+      },
+      en: {
+        title: 'Brightening Routine Pack',
+        indications: 'Pack including Nova Glow Anti-Dark Spot Serum, Nova Grapefruit Facial Cleansing Foam and Nova Radiance Corrective Anti-Dark Spot Cream.',
+        directions: 'Cleanse the face with the foam, apply the serum to clean, dry skin, then finish with the corrective cream. In the morning, follow with SPF 50+ sunscreen.',
+        composants: [
+          'Nova Glow — Anti-Dark Spot Serum',
+          'Nova Grapefruit — Facial Cleansing Foam',
+          'Nova Radiance — Corrective Anti-Dark Spot Cream',
+        ],
       },
     },
   },
@@ -462,9 +513,6 @@ const categoryProducts = (category) => {
   ]
   return [...new Set(source.map((item) => products.value.find((product) => product.id === item.id)).filter(Boolean))]
 }
-const activeCategory = computed(() => cats.value.find((category) => category.id === activeCategoryId.value))
-const activeCategoryProducts = computed(() => activeCategory.value ? categoryProducts(activeCategory.value).filter((product) => product.img) : [])
-const selectCategory = (categoryId) => { activeCategoryId.value = categoryId }
 const refreshCatalog = async () => {
   if (!supabase) return
   const { data, error } = await supabase.from('products').select('*').eq('is_active', true).order('id')
@@ -587,6 +635,13 @@ const currentLocalizedContent = computed(() => {
         : null
   }
   return currentProduct.value?.content?.[productLanguage.value]
+})
+const contentField = (field) => currentLocalizedContent.value?.[field] || currentProduct.value?.content?.fr?.[field] || currentProduct.value?.[field] || ''
+const composantsList = computed(() => {
+  const value = contentField('composants') || currentProduct.value?.composition
+  if (Array.isArray(value)) return value
+  if (value) return [value]
+  return [tr('La composition détaillée sera bientôt disponible.', 'Detailed ingredients will be available soon.', 'ستتوفر قائمة المكونات التفصيلية قريبًا.')]
 })
 const isProductPage = ref(window.location.pathname.startsWith('/product/'))
 const isCheckout = ref(window.location.pathname === '/checkout' || window.location.pathname === '/checkout/')
@@ -720,10 +775,13 @@ const openNavCategories = async (item) => {
     await nextTick()
   }
   const targetCategoryId = item.categoryIds.includes('routine-brillance') ? 'routine-brillance' : item.categoryIds[0]
-  if (cats.value.some((category) => category.id === targetCategoryId)) activeCategoryId.value = targetCategoryId
   await nextTick()
-  document.getElementById('category-catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  document.getElementById(`category-tab-${activeCategoryId.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  if (!openCategories.value.has(targetCategoryId)) {
+    const next = new Set(openCategories.value)
+    next.add(targetCategoryId)
+    openCategories.value = next
+  }
+  document.getElementById(targetCategoryId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   mob.value = false
 }
 const syncRoute = (event) => {
@@ -960,38 +1018,55 @@ onBeforeUnmount(() => {
 
   <div class="mq up"><div>{{ tick }}{{ tick }}</div></div>
 
-  <section id="category-catalogue" class="category-catalogue">
-    <nav class="category-tabs" role="group" :aria-label="tr('Categories de produits', 'Product categories', 'Product categories')">
+  <div class="lk-nav" role="list">
+    <section
+      v-for="category in cats"
+      :id="category.id"
+      :key="category.id"
+      class="lk-nav-item"
+      :class="{ 'lk-open': openCategories.has(category.id), 'lk-nav-item--new': category.id === 'nouveautes' }"
+      role="listitem"
+    >
       <button
-        v-for="category in cats"
-        :id="`category-tab-${category.id}`"
-        :key="category.id"
-        class="category-tab"
-        :class="{ selected: activeCategoryId === category.id }"
         type="button"
-        :aria-pressed="activeCategoryId === category.id"
-        aria-controls="category-products"
-        @click="selectCategory(category.id)"
+        class="lk-nav-link"
+        :aria-expanded="openCategories.has(category.id)"
+        :aria-controls="`panel-${category.id}`"
+        @click="toggleCategory(category.id)"
       >
-        <span class="category-tab-title">{{ categoryLabel(category) }}</span>
+        <span class="lk-header-left">
+          <span class="lk-chevron-icon" aria-hidden="true"></span>
+          <span class="lk-nav-title" :class="{ 'lk-nav-title--new': category.id === 'nouveautes' }">{{ categoryLabel(category) }}</span>
+          <span v-if="category.id === 'nouveautes'" class="lk-new-badge-wrap"><span class="lk-new-badge"><span class="lk-badge-dot"></span>NEW</span></span>
+          <span v-if="category.id === 'promotions'" class="promo-countdown" aria-live="off"><svg class="promo-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{ promotionCountdown }}</span>
+        </span>
+        <span class="lk-plus-icon" aria-hidden="true"></span>
       </button>
-    </nav>
-    <section v-if="activeCategory" id="category-products" class="category-products" role="region" :aria-labelledby="`category-tab-${activeCategory.id}`">
-      <div class="hair-routine-content category-product-grid">
-        <article v-for="product in activeCategoryProducts" :key="product.id" class="card in" @click="openProduct(products.find((item) => item.id === product.id))">
-          <div class="img">
-            <img :src="product.img" :alt="productName(product)" loading="lazy" />
-            <span v-if="product.off" class="badge up">-{{ product.off }}%</span>
+      <div :id="`panel-${category.id}`" class="lk-panel" role="region">
+        <div class="lk-panel-inner">
+          <div class="lk-panel-content">
+            <div class="woocommerce columns-3">
+              <ul class="products columns-3">
+                <li v-for="product in categoryProducts(category).filter((item) => item.img)" :key="product.id" class="product">
+                  <article class="card in" @click="openProduct(products.find((item) => item.id === product.id))">
+                    <div class="img">
+                      <img :src="product.img" :alt="productName(product)" loading="lazy" />
+                      <span v-if="product.off" class="badge up">-{{ product.off }}%</span>
+                    </div>
+                    <div class="nm up">{{ productName(product) }}</div>
+                    <div class="card-rating"><span class="rating-stars" :aria-label="`${Number(productRating(product).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(product).average_rating) }}</span></div>
+                    <div class="pr">{{ formatDT(product.price) }}<s v-if="product.off">{{ formatDT(Math.round(product.price / (1 - product.off / 100))) }}</s></div>
+                    <p v-if="product.freeShipping && product.off" class="promo-free-shipping">{{ tr('Livraison gratuite', 'Free delivery', '????? ?????') }}</p>
+                    <p v-if="product.id === 12 && product.off" class="promo-gifts">{{ tr('Chouchou et dermaroller offerts', 'Scrunchie and derma roller included', '????: ???? ??? ??????????') }}</p>
+                  </article>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div class="nm up">{{ productName(product) }}</div>
-          <div class="card-rating"><span class="rating-stars" :aria-label="`${Number(productRating(product).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(product).average_rating) }}</span></div>
-          <div class="pr">{{ formatDT(product.price) }}<s v-if="product.off">{{ formatDT(Math.round(product.price / (1 - product.off / 100))) }}</s></div>
-          <p v-if="product.freeShipping && product.off" class="promo-free-shipping">{{ tr('Livraison gratuite', 'Free delivery', '????? ?????') }}</p>
-          <p v-if="product.id === 12 && product.off" class="promo-gifts">{{ tr('Chouchou et dermaroller offerts', 'Scrunchie and derma roller included', '????: ???? ??? ??????????') }}</p>
-        </article>
+        </div>
       </div>
     </section>
-  </section>
+  </div>
   </div>
   </main>
 
@@ -1083,14 +1158,19 @@ onBeforeUnmount(() => {
     <section class="product-details">
       <nav class="detail-tabs" :aria-label="tr('Détails du produit', 'Product details', 'تفاصيل المنتج')" role="tablist">
         <button role="tab" :aria-selected="detailTab === 'usage'" :class="{ active: detailTab === 'usage' }" @click="detailTab = 'usage'">{{ tr('MODE D’EMPLOI', 'DIRECTIONS', 'طريقة الاستعمال') }}</button>
-        <button v-if="currentLocalizedContent?.precautions" role="tab" :aria-selected="detailTab === 'precautions'" :class="{ active: detailTab === 'precautions' }" @click="detailTab = 'precautions'">{{ tr('PRÉCAUTIONS', 'PRECAUTIONS', 'الاحتياطات') }}</button>
-        <button v-if="currentLocalizedContent?.composition || currentProduct.composition" role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSITION (INCI)', 'INGREDIENTS (INCI)', 'المكونات (INCI)') }}</button>
+        <button v-if="currentLocalizedContent?.precautions || currentProduct.precautions" role="tab" :aria-selected="detailTab === 'precautions'" :class="{ active: detailTab === 'precautions' }" @click="detailTab = 'precautions'">{{ tr('PRÉCAUTIONS', 'PRECAUTIONS', 'الاحتياطات') }}</button>
+        <button role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSANTS', 'INGREDIENTS', 'المكونات') }}</button>
         <button role="tab" :aria-selected="detailTab === 'avis'" :class="{ active: detailTab === 'avis' }" @click="detailTab = 'avis'">{{ tr('AVIS', 'REVIEWS', 'التقييمات') }}</button>
       </nav>
       <div class="detail-content" role="tabpanel">
-        <p v-if="detailTab === 'usage'">{{ currentLocalizedContent?.directions || currentProduct.usage || tr(`Utiliser ${currentProduct.name.toLowerCase()} selon votre routine de soin habituelle.`, `Use ${productName(currentProduct).toLowerCase()} as part of your usual care routine.`, `استخدم ${productName(currentProduct)} ضمن روتين العناية المعتاد.`) }}</p>
-        <p v-else-if="detailTab === 'precautions'">{{ currentLocalizedContent?.precautions }}</p>
-        <p v-else-if="detailTab === 'composition'">{{ currentLocalizedContent?.composition || currentProduct.composition || tr('La composition détaillée sera bientôt disponible.', 'Detailed ingredients will be available soon.', 'ستتوفر قائمة المكونات التفصيلية قريبًا.') }}</p>
+        <p v-if="detailTab === 'usage'">{{ contentField('directions') || tr(`Utiliser ${currentProduct.name.toLowerCase()} selon votre routine de soin habituelle.`, `Use ${productName(currentProduct).toLowerCase()} as part of your usual care routine.`, `استخدم ${productName(currentProduct)} ضمن روتين العناية المعتاد.`) }}</p>
+        <p v-else-if="detailTab === 'precautions'">{{ contentField('precautions') }}</p>
+        <div v-else-if="detailTab === 'composition'" class="composants-block">
+          <h3>{{ tr('ACTIFS & BIENFAITS', 'ACTIVE INGREDIENTS & BENEFITS', 'المكونات الفعالة والفوائد') }}</h3>
+          <ul class="composants-list">
+            <li v-for="(item, index) in composantsList" :key="index">{{ item }}</li>
+          </ul>
+        </div>
         <div v-else class="reviews-tab">
           <div class="rating-summary">
             <span class="rating-stars" :aria-label="`${Number(productRating(currentProduct).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(currentProduct).average_rating) }}</span>

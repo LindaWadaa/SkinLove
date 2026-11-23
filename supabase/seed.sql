@@ -13,7 +13,8 @@ values
   (8, 'ecran-solaire-anti-taches-spf-50', 'Écran solaire anti-taches SPF 50+', 'Haute protection SPF 50+ UVA/UVB, texture légère et fini invisible.', 60, null, '/img2.png', '{}', array['routine-coup-eclat'], false, true),
   (10, 'pack-skincare', 'Pack Skincare', 'Pack skincare à moitié prix, avec livraison gratuite.', 108, 216, '/skincare2.png', array['/skincare2.png','/skincare1.png'], array['packs'], true, true),
   (12, 'pack-hair-care-4-produits', 'Pack Hair care — 4 produits', '4 soins capillaires avec un chouchou et un dermaroller offerts. Livraison gratuite.', 84.7, 121, '/55.png', array['/55.png','/1.png'], array['packs','nouveautes'], true, true),
-  (13, 'pack-routine-cheveux-essentiel-3-produits', 'Pack routine cheveux essentiel — 3 produits', 'Shampooing brillance, masque brillance et sérum brillance pour nettoyer, nourrir et faire briller les cheveux.', 60.8, 76, '/image.png', array['/image.png','/Gemini_Generated_Image_vh1z25vh1z25vh1z.jpg'], array['packs','nouveautes'], false, true)
+  (13, 'pack-routine-cheveux-essentiel-3-produits', 'Pack routine cheveux essentiel — 3 produits', 'Shampooing brillance, masque brillance et sérum brillance pour nettoyer, nourrir et faire briller les cheveux.', 60.8, 76, '/image.png', array['/image.png','/Gemini_Generated_Image_vh1z25vh1z25vh1z.jpg'], array['packs','nouveautes'], false, true),
+  (20, 'pack-routine-eclaircissante', 'Pack routine éclaircissante', 'Pack combinant Nova Glow — Sérum anti-taches, Nova Pamplemousse — Mousse nettoyante visage et Nova Radiance — Crème correctrice anti-taches.', 155, null, '/skincare.png', '{}', array['packs'], false, true)
 on conflict (id) do update set
   slug = excluded.slug,
   name = excluded.name,
