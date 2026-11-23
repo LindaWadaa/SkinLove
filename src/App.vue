@@ -77,7 +77,7 @@ const cats = ref([
   { id: 'promotions', title: 'Promotions' },
 ])
 
-const openCategories = ref(new Set(cats.value.map((category) => category.id)))
+const openCategories = ref(new Set())
 const toggleCategory = (categoryId) => {
   const next = new Set(openCategories.value)
   if (next.has(categoryId)) next.delete(categoryId)
