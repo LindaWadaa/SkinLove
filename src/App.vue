@@ -74,6 +74,15 @@ const cats = ref([
   ] },
   { id: 'routine-brillance', title: 'Routine capillaire', productIds: [16, 18, 19] },
   { id: 'soin-anti-chute', title: 'Soin anti-chute', productIds: [17] },
+  {
+    id: 'accessoires', title: 'Accessoires',
+    items: [
+      { id: 101, name: 'Chouchou', price: 5, desc: 'Chouchou doux pour attacher les cheveux sans les abîmer.', img: '/chouchou.png' },
+      { id: 102, name: 'Brosse', price: 10, desc: 'Brosse pour démêler les cheveux et faciliter le coiffage.', img: '/brosse.png' },
+      { id: 103, name: 'Dermaroller', price: 15, desc: 'Dermaroller à utiliser sur le cuir chevelu avec la lotion anti-chute.', img: '/dermaroller.png' },
+      { id: 104, name: 'Pince', price: 5, desc: 'Pince pour maintenir les cheveux pendant le coiffage.', img: '/pince.png' },
+    ],
+  },
   { id: 'promotions', title: 'Promotions' },
 ])
 
@@ -117,6 +126,7 @@ const navItems = [
   { label: 'Packs', href: '#packs', categoryIds: ['packs'] },
   { label: 'Visage', href: '#routine-coup-eclat', categoryIds: ['routine-coup-eclat'] },
   { label: 'Cheveux', href: '#routine-brillance', categoryIds: ['packs', 'routine-brillance', 'soin-anti-chute'] },
+  { label: 'Accessoires', href: '#accessoires', categoryIds: ['accessoires'] },
 ]
 const navLabel = (label) => {
   const labels = {
@@ -124,6 +134,7 @@ const navLabel = (label) => {
     Packs: { en: 'Packs', ar: 'الباقات' },
     Visage: { en: 'Face', ar: 'الوجه' },
     Cheveux: { en: 'Hair', ar: 'الشعر' },
+    Accessoires: { en: 'Accessories', ar: 'الإكسسوارات' },
   }
   return siteLanguage.value === 'fr' ? label : labels[label]?.[siteLanguage.value] || label
 }
@@ -135,6 +146,7 @@ const categoryLabel = (category) => {
     packs: { en: 'Packs', ar: 'الباقات' },
     'routine-brillance': { en: 'Hair care routine', ar: 'روتين العناية بالشعر' },
     'soin-anti-chute': { en: 'Anti-hair loss care', ar: 'العناية المضادة لتساقط الشعر' },
+    accessoires: { en: 'Accessories', ar: 'الإكسسوارات' },
     promotions: { en: 'Promotions', ar: 'التخفيضات' },
   }
   return siteLanguage.value === 'fr' ? category.title : labels[category.id]?.[siteLanguage.value] || category.title
@@ -145,28 +157,34 @@ const localizedProductNames = {
     5: 'Nova Grapefruit — Facial Cleansing Foam', 6: 'Nova Radiance — Corrective Anti-Dark Spot Cream', 8: 'Anti-Dark Spot Sunscreen SPF 50+',
     10: 'Skincare Pack', 11: 'Anti-Blemish Routine', 12: 'Hair Care Pack — 4 Products', 13: 'Essential Hair Care Routine — 3 Products',
     16: 'Shine Shampoo', 17: 'Anti-Hair Loss Lotion', 18: 'Shine Hair Mask', 19: 'Shine Hair Serum',
-    20: 'Brightening Routine Pack',
-  },
+     20: 'Brightening Routine Pack',
+     101: 'Scrunchie', 102: 'Hair Brush', 103: 'Derma Roller', 104: 'Hair Clip',
+   },
   ar: {
     1: 'نوفا غلو — سيروم مضاد للبقع الداكنة', 2: 'بلسم شفاه ممتلئ', 3: 'ثنائي أقنعة الوجه', 4: 'رذاذ الوجه',
     5: 'نوفا جريب فروت — رغوة تنظيف الوجه', 6: 'نوفا راديانس — كريم مصحح للبقع الداكنة', 8: 'واقي شمس مضاد للبقع SPF 50+',
     10: 'باقة العناية بالبشرة', 11: 'روتين مضاد للشوائب', 12: 'باقة العناية بالشعر — 4 منتجات', 13: 'باقة العناية الأساسية بالشعر — 3 منتجات',
     16: 'شامبو اللمعان', 17: 'مستحضر مضاد لتساقط الشعر', 18: 'قناع لمعان الشعر', 19: 'سيروم لمعان الشعر',
-    20: 'باقة روتين التفتيح',
-  },
+     20: 'باقة روتين التفتيح',
+     101: 'ربطة شعر', 102: 'فرشاة شعر', 103: 'أسطوانة ديرما', 104: 'مشبك شعر',
+   },
 }
 const productName = (product) => localizedProductNames[siteLanguage.value]?.[product.id] || product.name
 const localizedDescriptions = {
   en: {
     2: 'Hydrates and plumps the lips with a glossy finish.', 3: 'Two masks for refreshed and soothed skin.', 4: 'Instant freshness and lightweight hydration.',
     8: 'High protection with an invisible finish.', 10: 'Skincare pack at 50% off with free delivery.', 11: 'A targeted routine for clearer-looking skin.',
-    20: 'Brightening routine pack combining Nova Glow serum, Nova Pamplemousse cleansing foam and Nova Radiance cream.',
-  },
+     20: 'Brightening routine pack combining Nova Glow serum, Nova Pamplemousse cleansing foam and Nova Radiance cream.',
+     101: 'Soft scrunchie to tie hair without damaging it.', 102: 'Brush for detangling hair and easier styling.',
+     103: 'Derma roller for the scalp, to use with the anti-hair loss lotion.', 104: 'Clip to hold hair in place while styling.',
+   },
   ar: {
     2: 'يرطب الشفاه ويمنحها مظهرًا ممتلئًا ولامعًا.', 3: 'قناعا وجه لبشرة منتعشة وهادئة.', 4: 'انتعاش فوري وترطيب خفيف.',
     8: 'حماية عالية بلمسة غير مرئية.', 10: 'باقة عناية بالبشرة بخصم 50٪ مع توصيل مجاني.', 11: 'روتين مخصص لبشرة أكثر صفاءً.',
-    20: 'باقة روتين التفتيح تضم سيروم نوفا غلو ورغوة نوفا جريب فروت وكريم نوفا راديانس.',
-  },
+     20: 'باقة روتين التفتيح تضم سيروم نوفا غلو ورغوة نوفا جريب فروت وكريم نوفا راديانس.',
+     101: 'ربطة شعر ناعمة تربط الشعر دون إتلافه.', 102: 'فرشاة لتسريح الشعر وتسهيل تصفيفه.',
+     103: 'أسطوانة ديرما لفروة الرأس، تُستخدم مع مستحضر الحد من تساقط الشعر.', 104: 'مشبك لتثبيت الشعر أثناء التصفيف.',
+   },
 }
 const productDescription = (product) => localizedDescriptions[siteLanguage.value]?.[product.id] || product.desc
 const tick = 'SKINLOVE — GLOW — SKINCARE — LIVRAISON EN TUNISIE — '
@@ -514,6 +532,68 @@ const productDetails = {
       },
     },
   },
+  101: {
+    title: 'Chouchou',
+    content: {
+      fr: {
+        title: 'Chouchou',
+        indications: 'Accessoire capillaire pour attacher les cheveux sans les serrer ni les abîmer.',
+        directions: 'Enrouler le chouchou autour de la queue de cheval ou du chignon.',
+      },
+      en: {
+        title: 'Scrunchie',
+        indications: 'Hair accessory for tying hair without pulling or damaging it.',
+        directions: 'Wrap the scrunchie around a ponytail or bun.',
+      },
+    },
+  },
+  102: {
+    title: 'Brosse',
+    content: {
+      fr: {
+        title: 'Brosse',
+        indications: 'Brosse pour démêler les cheveux et faciliter le coiffage.',
+        directions: 'Brosser les cheveux des longueurs vers les pointes, sur cheveux secs ou humides.',
+      },
+      en: {
+        title: 'Hair Brush',
+        indications: 'Brush for detangling hair and making styling easier.',
+        directions: 'Brush from the lengths to the ends, on dry or damp hair.',
+      },
+    },
+  },
+  103: {
+    title: 'Dermaroller',
+    content: {
+      fr: {
+        title: 'Dermaroller',
+        indications: 'Accessoire pour le cuir chevelu, à utiliser avec la lotion anti-chute.',
+        directions: 'Passer délicatement le dermaroller sur le cuir chevelu, puis appliquer le soin. Nettoyer l’accessoire après chaque utilisation.',
+        precautions: 'Ne pas utiliser sur un cuir chevelu irrité ou lésé. Ne pas partager l’accessoire.',
+      },
+      en: {
+        title: 'Derma Roller',
+        indications: 'Scalp accessory to use with the anti-hair loss lotion.',
+        directions: 'Roll gently over the scalp, then apply the treatment. Clean the accessory after each use.',
+        precautions: 'Do not use on irritated or damaged scalp. Do not share the accessory.',
+      },
+    },
+  },
+  104: {
+    title: 'Pince',
+    content: {
+      fr: {
+        title: 'Pince',
+        indications: 'Pince pour maintenir les cheveux pendant le coiffage ou l’application d’un soin.',
+        directions: 'Fixer la pince sur la section de cheveux à maintenir, puis la retirer après le coiffage.',
+      },
+      en: {
+        title: 'Hair Clip',
+        indications: 'Clip for holding hair in place while styling or applying a treatment.',
+        directions: 'Clip the section of hair to hold it in place, then remove after styling.',
+      },
+    },
+  },
 }
 const arabicProductContent = {
   1: {
@@ -613,6 +693,27 @@ const arabicProductContent = {
     indications: 'روتين أساسي يتكوّن من شامبو اللمعان، وقناع اللمعان، وسيروم اللمعان.',
     directions: 'يُستخدم كل منتج وفق تعليماته. يوضع القناع بعد غسل الشعر بالشامبو، ثم يوضع السيروم على طول الشعر والأطراف.',
   },
+  101: {
+    title: 'ربطة شعر',
+    indications: 'إكسسوار لربط الشعر دون شدّه أو إتلافه.',
+    directions: 'تُلَفّ ربطة الشعر حول ذيل الحصان أو الكعكة.',
+  },
+  102: {
+    title: 'فرشاة شعر',
+    indications: 'فرشاة لتسريح الشعر وتسهيل تصفيفه.',
+    directions: 'تُسرّح الأطوال باتجاه الأطراف، على شعر جاف أو رطب.',
+  },
+  103: {
+    title: 'أسطوانة ديرما',
+    indications: 'إكسسوار لفروة الرأس، يُستخدم مع مستحضر الحد من تساقط الشعر.',
+    directions: 'تُمرَّر الأسطوانة بلطف على فروة الرأس، ثم يُوضع المستحضر. يُنظَّف الإكسسوار بعد كل استخدام.',
+    precautions: 'لا تُستخدم على فروة رأس متهيجة أو متضررة. لا تُشارك مع الآخرين.',
+  },
+  104: {
+    title: 'مشبك شعر',
+    indications: 'مشبك لتثبيت الشعر أثناء التصفيف أو وضع المستحضر.',
+    directions: 'يُثبَّت المشبك على الجزء المطلوب تثبيته، ثم يُزال بعد التصفيف.',
+  },
 }
 const products = computed(() => all.value.filter((product) => product.img || featuredProducts.some((featured) => featured.id === product.id)).map((product) => {
   const saleExpired = product.off && clockNow.value >= promotionEndsAt
@@ -661,9 +762,13 @@ const refreshCatalog = async () => {
       details: row.details || {},
     }
   })
+  const dbProductIds = new Set(dbProducts.map((product) => product.id))
   cats.value = cats.value.map((category) => ({
     ...category,
-    items: dbProducts.filter((product) => product.categoryIds.includes(category.id)).map(({ categoryIds, ...product }) => product),
+    items: [
+      ...dbProducts.filter((product) => product.categoryIds.includes(category.id)).map(({ categoryIds, ...product }) => product),
+      ...(category.items || []).filter((item) => item.img && !dbProductIds.has(item.id)),
+    ],
     productIds: [],
   }))
 }
@@ -792,6 +897,9 @@ const selectCity = (city) => { checkoutForm.city = city; cityOpen.value = false;
 const shipping = computed(() => cart.value.some((item) => item.freeShipping && item.off) ? 0 : 8)
 const formatDT = (amount) => `${new Intl.NumberFormat('fr-TN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(amount)} DT`
 const detailTab = ref('usage')
+const accessoryIds = new Set([101, 102, 103, 104])
+const isAccessoryProduct = computed(() => accessoryIds.has(currentProduct.value?.id))
+watch(isAccessoryProduct, (accessory) => { detailTab.value = accessory ? 'precautions' : 'usage' }, { immediate: true })
 const productGalleryPhoto = computed(() => currentProduct.value?.gallery?.[productGalleryIndex.value] || currentProduct.value?.gallery?.[0])
 const changeProductGalleryPhoto = (direction) => {
   const photos = currentProduct.value?.gallery || []
@@ -806,7 +914,7 @@ const openProduct = (product) => {
   isAccountPage.value = false
   isCheckout.value = false
   isProductPage.value = true
-  detailTab.value = 'usage'
+  detailTab.value = accessoryIds.has(product.id) ? 'precautions' : 'usage'
   productGalleryIndex.value = 0
   sel.value = null
   window.scrollTo(0, 0)
@@ -1282,12 +1390,12 @@ onBeforeUnmount(() => {
         <p class="category-label">{{ tr('CATÉGORIE', 'CATEGORY', 'الفئة') }} : {{ categoryLabel(cats.find((category) => (category.items || []).some((item) => item.id === currentProduct.id) || category.productIds?.includes(currentProduct.id))) }}</p>
       </div>
     </section>
-    <section class="product-details">
+    <section v-if="!isAccessoryProduct || contentField('precautions')" class="product-details">
       <nav class="detail-tabs" :aria-label="tr('Détails du produit', 'Product details', 'تفاصيل المنتج')" role="tablist">
-        <button role="tab" :aria-selected="detailTab === 'usage'" :class="{ active: detailTab === 'usage' }" @click="detailTab = 'usage'">{{ tr('MODE D’EMPLOI', 'DIRECTIONS', 'طريقة الاستعمال') }}</button>
+        <button v-if="!isAccessoryProduct" role="tab" :aria-selected="detailTab === 'usage'" :class="{ active: detailTab === 'usage' }" @click="detailTab = 'usage'">{{ tr('MODE D’EMPLOI', 'DIRECTIONS', 'طريقة الاستعمال') }}</button>
         <button v-if="currentLocalizedContent?.precautions || currentProduct.precautions" role="tab" :aria-selected="detailTab === 'precautions'" :class="{ active: detailTab === 'precautions' }" @click="detailTab = 'precautions'">{{ tr('PRÉCAUTIONS', 'PRECAUTIONS', 'الاحتياطات') }}</button>
-        <button role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSANTS', 'INGREDIENTS', 'المكونات') }}</button>
-        <button role="tab" :aria-selected="detailTab === 'avis'" :class="{ active: detailTab === 'avis' }" @click="detailTab = 'avis'">{{ tr('AVIS', 'REVIEWS', 'التقييمات') }}</button>
+        <button v-if="!isAccessoryProduct" role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSANTS', 'INGREDIENTS', 'المكونات') }}</button>
+        <button v-if="!isAccessoryProduct" role="tab" :aria-selected="detailTab === 'avis'" :class="{ active: detailTab === 'avis' }" @click="detailTab = 'avis'">{{ tr('AVIS', 'REVIEWS', 'التقييمات') }}</button>
       </nav>
       <div class="detail-content" role="tabpanel">
         <p v-if="detailTab === 'usage'">{{ contentField('directions') || tr(`Utiliser ${currentProduct.name.toLowerCase()} selon votre routine de soin habituelle.`, `Use ${productName(currentProduct).toLowerCase()} as part of your usual care routine.`, `استخدم ${productName(currentProduct)} ضمن روتين العناية المعتاد.`) }}</p>
