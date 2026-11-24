@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 const props = defineProps({
   supabase: { type: Object, default: null },
   categories: { type: Array, default: () => [] },
+  productContent: { type: Object, default: () => ({}) },
 })
 const emit = defineEmits(['home', 'catalog-changed'])
 
@@ -37,7 +38,7 @@ const pendingEmail = ref('')
 const pendingUserId = ref(null)
 const pendingCode = ref('')
 let pendingPoll
-const productForm = reactive({ id: null, name: '', slug: '', description: '', price: '', compareAt: '', imageUrl: '', gallery: '', categoryIds: ['nouveautes'], freeShipping: false, active: true })
+const productForm = reactive({ id: null, name: '', slug: '', indications: '', directions: '', composants: '', precautions: '', price: '', compareAt: '', imageUrl: '', gallery: '', categoryIds: ['nouveautes'], freeShipping: false, active: true })
 const promotionForm = reactive({ id: null, title: '', message: '' })
 const selectedCategory = computed({
   get: () => productForm.categoryIds[0] || '',
@@ -47,7 +48,7 @@ const isAdmin = computed(() => profile.value?.role === 'admin')
 const isVerified = computed(() => Boolean(session.value?.user?.email_confirmed_at))
 
 const resetProductForm = () => {
-  Object.assign(productForm, { id: null, name: '', slug: '', description: '', price: '', compareAt: '', imageUrl: '', gallery: '', categoryIds: ['nouveautes'], freeShipping: false, active: true })
+  Object.assign(productForm, { id: null, name: '', slug: '', indications: '', directions: '', composants: '', precautions: '', price: '', compareAt: '', imageUrl: '', gallery: '', categoryIds: ['nouveautes'], freeShipping: false, active: true })
   productEditorOpen.value = true
 }
 
@@ -280,11 +281,17 @@ const signOut = async () => {
 }
 
 const editProduct = (product) => {
+  const details = product.details || {}
+  const fallback = props.productContent?.[product.id]?.content?.fr || {}
+  const formatComposants = (value) => Array.isArray(value) ? value.join('\n') : value || ''
   Object.assign(productForm, {
     id: product.id,
     name: product.name,
     slug: product.slug,
-    description: product.description,
+    indications: details.indications || fallback.indications || product.description || '',
+    directions: details.directions || fallback.directions || '',
+    composants: formatComposants(details.composants || fallback.composants),
+    precautions: details.precautions || fallback.precautions || product.precautions || '',
     price: product.price_tnd,
     compareAt: product.compare_at_tnd ?? '',
     imageUrl: product.image_url,
@@ -369,10 +376,17 @@ const saveProduct = async () => {
   message.value = ''
   try {
     const name = productForm.name.trim()
+    const composants = productForm.composants.split('\n').map((line) => line.trim()).filter(Boolean)
     const record = {
       slug: productForm.slug.trim() || slugify(name),
       name,
-      description: productForm.description.trim(),
+      description: productForm.indications.trim(),
+      details: {
+        indications: productForm.indications.trim(),
+        directions: productForm.directions.trim(),
+        composants: composants.length ? composants : null,
+        precautions: productForm.precautions.trim() || null,
+      },
       price_tnd: Number(productForm.price),
       compare_at_tnd: productForm.compareAt === '' ? null : Number(productForm.compareAt),
       image_url: productForm.imageUrl.trim(),
@@ -630,7 +644,10 @@ onBeforeUnmount(() => {
           <div class="account-section-title"><h2>Produits</h2><button class="account-secondary" type="button" @click="resetProductForm">Ajouter un produit</button></div>
           <form v-if="productEditorOpen" class="account-admin-form" @submit.prevent="saveProduct">
             <label>Nom<input v-model.trim="productForm.name" required /></label>
-            <label>Description<textarea v-model="productForm.description" rows="3" /></label>
+            <label>INDICATIONS<textarea v-model.trim="productForm.indications" rows="3" /></label>
+            <label>MODE D’EMPLOI<textarea v-model.trim="productForm.directions" rows="3" /></label>
+            <label>COMPOSANTS<textarea v-model="productForm.composants" rows="5" /></label>
+            <label>PRÉCAUTIONS<textarea v-model.trim="productForm.precautions" rows="3" /></label>
             <div class="account-form-row"><label>Prix (DT)<input v-model.number="productForm.price" type="number" min="0" step="0.001" required /></label><label>Prix avant remise (facultatif)<input v-model.number="productForm.compareAt" type="number" min="0" step="0.001" /></label></div>
             <label>Image principale<input type="file" accept="image/*" @change="selectMainImage" /></label>
             <img v-if="productForm.imageUrl" :src="productForm.imageUrl" alt="Aperçu de l’image principale" class="account-image-preview" />

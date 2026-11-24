@@ -198,6 +198,7 @@ const loadSavedCart = () => {
   }
 }
 const cart = ref(loadSavedCart())
+const catalogProductIds = ref(new Set())
 const supportedLanguages = ['fr', 'en', 'ar']
 const siteLanguage = ref(supportedLanguages.includes(localStorage.getItem('skinlove-language')) ? localStorage.getItem('skinlove-language') : 'fr')
 const tr = (fr, en, ar) => ({ fr, en, ar })[siteLanguage.value]
@@ -514,21 +515,11 @@ const productDetails = {
         title: 'Pack routine éclaircissante',
         indications: 'Pack réunissant Nova Glow — Sérum anti-taches, Nova Pamplemousse — Mousse nettoyante visage et Nova Radiance — Crème correctrice anti-taches.',
         directions: 'Nettoyer le visage avec la mousse, appliquer le sérum sur une peau propre et sèche, puis compléter avec la crème correctrice. Le matin, terminer avec une protection solaire SPF 50+.',
-        composants: [
-          'Nova Glow — Sérum anti-taches',
-          'Nova Pamplemousse — Mousse nettoyante visage',
-          'Nova Radiance — Crème correctrice anti-taches',
-        ],
       },
       en: {
         title: 'Brightening Routine Pack',
         indications: 'Pack including Nova Glow Anti-Dark Spot Serum, Nova Grapefruit Facial Cleansing Foam and Nova Radiance Corrective Anti-Dark Spot Cream.',
         directions: 'Cleanse the face with the foam, apply the serum to clean, dry skin, then finish with the corrective cream. In the morning, follow with SPF 50+ sunscreen.',
-        composants: [
-          'Nova Glow — Anti-Dark Spot Serum',
-          'Nova Grapefruit — Facial Cleansing Foam',
-          'Nova Radiance — Corrective Anti-Dark Spot Cream',
-        ],
       },
     },
   },
@@ -762,12 +753,13 @@ const refreshCatalog = async () => {
       details: row.details || {},
     }
   })
-  const dbProductIds = new Set(dbProducts.map((product) => product.id))
+  const loadedProductIds = new Set(dbProducts.map((product) => product.id))
+  catalogProductIds.value = loadedProductIds
   cats.value = cats.value.map((category) => ({
     ...category,
     items: [
       ...dbProducts.filter((product) => product.categoryIds.includes(category.id)).map(({ categoryIds, ...product }) => product),
-      ...(category.items || []).filter((item) => item.img && !dbProductIds.has(item.id)),
+      ...(category.items || []).filter((item) => item.img && !loadedProductIds.has(item.id)),
     ],
     productIds: [],
   }))
@@ -868,7 +860,7 @@ const currentLocalizedContent = computed(() => {
   }
   return currentProduct.value?.content?.[productLanguage.value]
 })
-const contentField = (field) => currentLocalizedContent.value?.[field] || currentProduct.value?.content?.fr?.[field] || currentProduct.value?.[field] || ''
+const contentField = (field) => currentProduct.value?.details?.[field] || currentLocalizedContent.value?.[field] || currentProduct.value?.content?.fr?.[field] || currentProduct.value?.[field] || ''
 const composantsList = computed(() => {
   const value = contentField('composants') || currentProduct.value?.composition
   if (Array.isArray(value)) return value
@@ -900,6 +892,9 @@ const detailTab = ref('usage')
 const accessoryIds = new Set([101, 102, 103, 104])
 const isAccessoryProduct = computed(() => accessoryIds.has(currentProduct.value?.id))
 watch(isAccessoryProduct, (accessory) => { detailTab.value = accessory ? 'precautions' : 'usage' }, { immediate: true })
+const packIds = new Set([10, 11, 12, 13, 20])
+const isPackProduct = computed(() => packIds.has(currentProduct.value?.id))
+watch(isPackProduct, (pack) => { if (pack && detailTab.value === 'composition') detailTab.value = 'usage' })
 const productGalleryPhoto = computed(() => currentProduct.value?.gallery?.[productGalleryIndex.value] || currentProduct.value?.gallery?.[0])
 const changeProductGalleryPhoto = (direction) => {
   const photos = currentProduct.value?.gallery || []
@@ -971,7 +966,7 @@ const submitCheckout = async () => {
   if (checkoutForm.email || authUser.value?.email) templateParams.email = checkoutForm.email || authUser.value.email
   let savedToAccount = false
   try {
-    if (supabase && authUser.value) {
+    if (supabase && authUser.value && cart.value.every((item) => catalogProductIds.value.has(item.id))) {
       const { error: orderSaveError } = await supabase.rpc('create_customer_order', {
         p_customer_name: `${checkoutForm.firstName} ${checkoutForm.lastName}`.trim(),
         p_phone: checkoutForm.phone,
@@ -1376,7 +1371,7 @@ onBeforeUnmount(() => {
         <span class="up">SkinLove Cosmetic</span>
         <h1>{{ currentLocalizedContent?.title || currentProduct.title || productName(currentProduct) }}</h1>
         <div class="card-rating"><span class="rating-stars" :aria-label="`${Number(productRating(currentProduct).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(currentProduct).average_rating) }}</span></div>
-        <p v-if="currentLocalizedContent?.indications" class="product-description"><strong>{{ tr('INDICATIONS', 'INDICATIONS', 'دواعي الاستعمال') }}</strong><br />{{ currentLocalizedContent.indications }}</p>
+        <p v-if="contentField('indications')" class="product-description"><strong>{{ tr('INDICATIONS', 'INDICATIONS', 'دواعي الاستعمال') }}</strong><br />{{ contentField('indications') }}</p>
         <p v-else class="product-description">{{ productDescription(currentProduct) }}</p>
         <strong class="product-price">{{ formatDT(currentProduct.price) }}</strong>
         <div class="product-buy-controls">
@@ -1393,8 +1388,8 @@ onBeforeUnmount(() => {
     <section v-if="!isAccessoryProduct || contentField('precautions')" class="product-details">
       <nav class="detail-tabs" :aria-label="tr('Détails du produit', 'Product details', 'تفاصيل المنتج')" role="tablist">
         <button v-if="!isAccessoryProduct" role="tab" :aria-selected="detailTab === 'usage'" :class="{ active: detailTab === 'usage' }" @click="detailTab = 'usage'">{{ tr('MODE D’EMPLOI', 'DIRECTIONS', 'طريقة الاستعمال') }}</button>
-        <button v-if="currentLocalizedContent?.precautions || currentProduct.precautions" role="tab" :aria-selected="detailTab === 'precautions'" :class="{ active: detailTab === 'precautions' }" @click="detailTab = 'precautions'">{{ tr('PRÉCAUTIONS', 'PRECAUTIONS', 'الاحتياطات') }}</button>
-        <button v-if="!isAccessoryProduct" role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSANTS', 'INGREDIENTS', 'المكونات') }}</button>
+        <button v-if="contentField('precautions')" role="tab" :aria-selected="detailTab === 'precautions'" :class="{ active: detailTab === 'precautions' }" @click="detailTab = 'precautions'">{{ tr('PRÉCAUTIONS', 'PRECAUTIONS', 'الاحتياطات') }}</button>
+        <button v-if="!isAccessoryProduct && !isPackProduct" role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSANTS', 'INGREDIENTS', 'المكونات') }}</button>
         <button v-if="!isAccessoryProduct" role="tab" :aria-selected="detailTab === 'avis'" :class="{ active: detailTab === 'avis' }" @click="detailTab = 'avis'">{{ tr('AVIS', 'REVIEWS', 'التقييمات') }}</button>
       </nav>
       <div class="detail-content" role="tabpanel">
@@ -1431,7 +1426,7 @@ onBeforeUnmount(() => {
     </section>
   </main>
 
-  <AccountPage v-if="isAccountPage" :supabase="supabase" :categories="cats" @home="goHome" @catalog-changed="refreshSiteData" />
+  <AccountPage v-if="isAccountPage" :supabase="supabase" :categories="cats" :product-content="productDetails" @home="goHome" @catalog-changed="refreshSiteData" />
 
   <footer v-if="!isProductPage && !isCheckout && !isAccountPage" id="contact">
     <div class="fg">
