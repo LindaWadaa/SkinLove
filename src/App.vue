@@ -1064,6 +1064,10 @@ const submitCheckout = async () => {
     return
   }
   if (!cart.value.length || sendingOrder.value) return
+  if (checkoutForm.address.trim().length < 3) {
+    orderError.value = tr('Veuillez saisir une adresse complète (au moins 3 caractères).', 'Please enter a complete address (at least 3 characters).', 'يرجى إدخال عنوان كامل (3 أحرف على الأقل).')
+    return
+  }
   sendingOrder.value = true
   orderError.value = ''
   const templateParams = {
@@ -1449,7 +1453,7 @@ onBeforeUnmount(() => {
               <small v-if="cityError" class="city-error">{{ tr('Choisissez une ville dans la liste.', 'Choose a city from the list.', 'اختر مدينة من القائمة.') }}</small>
             </div>
           </label>
-          <label class="field-wide">{{ tr('Numéro et nom de rue', 'Street address', 'رقم واسم الشارع') }} <span>*</span><input v-model.trim="checkoutForm.address" required autocomplete="address-line1" /></label>
+          <label class="field-wide">{{ tr('Numéro et nom de rue', 'Street address', 'رقم واسم الشارع') }} <span>*</span><input v-model.trim="checkoutForm.address" required minlength="3" title="Entrez au moins 3 caractères" autocomplete="address-line1" /></label>
           <label>{{ tr('Téléphone', 'Phone', 'الهاتف') }} <span>*</span>
             <div class="phone-field">
               <span class="phone-prefix">+216</span>
