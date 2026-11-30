@@ -5,6 +5,10 @@ const props = defineProps({
   supabase: { type: Object, default: null },
   categories: { type: Array, default: () => [] },
   productContent: { type: Object, default: () => ({}) },
+  productRatings: { type: Object, default: () => ({}) },
+  catalogSeed: { type: Array, default: () => [] },
+  composantsFix: { type: Array, default: () => [] },
+  deletedProductIds: { type: Object, default: null },
 })
 const emit = defineEmits(['home', 'catalog-changed'])
 
@@ -38,7 +42,7 @@ const pendingEmail = ref('')
 const pendingUserId = ref(null)
 const pendingCode = ref('')
 let pendingPoll
-const productForm = reactive({ id: null, name: '', slug: '', indications: '', directions: '', composants: '', precautions: '', price: '', compareAt: '', imageUrl: '', gallery: '', categoryIds: ['nouveautes'], freeShipping: false, active: true })
+const productForm = reactive({ id: null, name: '', slug: '', indications: '', directions: '', composants: '', inci: '', precautions: '', price: '', compareAt: '', imageUrl: '', gallery: '', categoryIds: ['nouveautes'], freeShipping: false, active: true })
 const promotionForm = reactive({ id: null, title: '', message: '' })
 const selectedCategory = computed({
   get: () => productForm.categoryIds[0] || '',
@@ -46,9 +50,16 @@ const selectedCategory = computed({
 })
 const isAdmin = computed(() => profile.value?.role === 'admin')
 const isVerified = computed(() => Boolean(session.value?.user?.email_confirmed_at))
+const formatAdminPrice = (value) => `${new Intl.NumberFormat('fr-TN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(Number(value) || 0)} DT`
+const starsFor = (rating) => {
+  const value = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)))
+  return '★'.repeat(value) + '☆'.repeat(5 - value)
+}
+const productRating = (product) => props.productRatings[product.id]?.average_rating || 4
+const categoryTitles = (product) => (product.category_ids || []).map((id) => props.categories.find((category) => category.id === id)?.title).filter(Boolean).join(', ')
 
 const resetProductForm = () => {
-  Object.assign(productForm, { id: null, name: '', slug: '', indications: '', directions: '', composants: '', precautions: '', price: '', compareAt: '', imageUrl: '', gallery: '', categoryIds: ['nouveautes'], freeShipping: false, active: true })
+  Object.assign(productForm, { id: null, name: '', slug: '', indications: '', directions: '', composants: '', inci: '', precautions: '', price: '', compareAt: '', imageUrl: '', gallery: '', categoryIds: ['nouveautes'], freeShipping: false, active: true })
   productEditorOpen.value = true
 }
 
@@ -74,13 +85,51 @@ const loadOrders = async () => {
 
 const loadAdminData = async () => {
   if (!props.supabase) return
-  const [productResult, promotionResult, orderResult] = await Promise.all([
+  let [productResult, promotionResult, orderResult] = await Promise.all([
     props.supabase.from('products').select('*').order('id'),
     props.supabase.from('promotion_announcements').select('*').order('created_at', { ascending: false }),
     props.supabase.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }),
   ])
   const firstError = productResult.error || promotionResult.error || orderResult.error
   if (firstError) { error.value = firstError.message; return }
+  const existingIds = new Set((productResult.data || []).map((product) => Number(product.id)))
+  const missingProducts = props.catalogSeed.filter((item) => !existingIds.has(Number(item.id)) && !props.deletedProductIds?.has?.(Number(item.id)))
+  if (missingProducts.length) {
+    const { error: seedError } = await props.supabase.from('products').insert(missingProducts.map((item) => ({
+      id: Number(item.id),
+      slug: slugify(item.name),
+      name: item.name,
+      description: item.desc,
+      details: item.details || { indications: item.desc },
+      price_tnd: Number(item.price),
+      compare_at_tnd: null,
+      image_url: item.img,
+      gallery_urls: [],
+      category_ids: item.categoryIds || ['accessoires'],
+      free_shipping: false,
+      is_active: true,
+    })))
+    if (seedError) error.value = seedError.message
+    else {
+      productResult = await props.supabase.from('products').select('*').order('id')
+      if (productResult.error) { error.value = productResult.error.message; return }
+      emit('catalog-changed')
+    }
+  }
+  const fixKey = 'skinlove:composants-fix-8'
+  const spfProduct = (productResult.data || []).find((product) => Number(product.id) === 8)
+  if (spfProduct && !localStorage.getItem(fixKey) && props.composantsFix.length) {
+    const { error: fixError } = await props.supabase.from('products').update({
+      details: { ...(spfProduct.details || {}), composants: props.composantsFix },
+    }).eq('id', 8)
+    if (fixError) error.value = fixError.message
+    else {
+      localStorage.setItem(fixKey, '1')
+      productResult = await props.supabase.from('products').select('*').order('id')
+      if (productResult.error) { error.value = productResult.error.message; return }
+      emit('catalog-changed')
+    }
+  }
   adminProducts.value = productResult.data || []
   promotions.value = promotionResult.data || []
   orders.value = orderResult.data || []
@@ -283,15 +332,16 @@ const signOut = async () => {
 const editProduct = (product) => {
   const details = product.details || {}
   const fallback = props.productContent?.[product.id]?.content?.fr || {}
-  const formatComposants = (value) => Array.isArray(value) ? value.join('\n') : value || ''
+  const formatComposants = (value) => Array.isArray(value) ? value.join('\n') : value ?? ''
   Object.assign(productForm, {
     id: product.id,
     name: product.name,
     slug: product.slug,
-    indications: details.indications || fallback.indications || product.description || '',
-    directions: details.directions || fallback.directions || '',
-    composants: formatComposants(details.composants || fallback.composants),
-    precautions: details.precautions || fallback.precautions || product.precautions || '',
+    indications: details.indications ?? fallback.indications ?? product.description ?? '',
+    directions: details.directions ?? fallback.directions ?? '',
+    composants: formatComposants(details.composants ?? fallback.composants),
+    inci: details.inci ?? props.productContent?.[product.id]?.inci ?? '',
+    precautions: details.precautions ?? fallback.precautions ?? product.precautions ?? '',
     price: product.price_tnd,
     compareAt: product.compare_at_tnd ?? '',
     imageUrl: product.image_url,
@@ -376,7 +426,7 @@ const saveProduct = async () => {
   message.value = ''
   try {
     const name = productForm.name.trim()
-    const composants = productForm.composants.split('\n').map((line) => line.trim()).filter(Boolean)
+    const composants = productForm.composants.split('\n').map((line) => line.trimEnd()).filter(Boolean)
     const record = {
       slug: productForm.slug.trim() || slugify(name),
       name,
@@ -384,8 +434,9 @@ const saveProduct = async () => {
       details: {
         indications: productForm.indications.trim(),
         directions: productForm.directions.trim(),
-        composants: composants.length ? composants : null,
-        precautions: productForm.precautions.trim() || null,
+        composants,
+        inci: productForm.inci.trim(),
+        precautions: productForm.precautions.trim(),
       },
       price_tnd: Number(productForm.price),
       compare_at_tnd: productForm.compareAt === '' ? null : Number(productForm.compareAt),
@@ -425,7 +476,11 @@ const deleteProduct = async (product) => {
   if (!props.supabase || !isAdmin.value || !window.confirm(`Supprimer « ${product.name} » ?`)) return
   const { error: deleteError } = await props.supabase.from('products').delete().eq('id', product.id)
   if (deleteError) error.value = deleteError.message
-  else { message.value = 'Produit supprimé.'; await loadAdminData(); emit('catalog-changed') }
+  else {
+    message.value = 'Produit supprimé.'
+    await loadAdminData()
+    emit('catalog-changed', { deletedId: product.id })
+  }
 }
 
 const updateOrderStatus = async (order, status) => {
@@ -441,20 +496,25 @@ const publishPromotion = async () => {
   message.value = ''
   try {
     const editing = Boolean(promotionForm.id)
+    const editedPromotion = editing ? promotions.value.find((promotion) => promotion.id === promotionForm.id) : null
+    const willBePublished = editing ? Boolean(editedPromotion?.is_published) : true
     const record = {
       title: promotionForm.title.trim(),
       message: promotionForm.message.trim(),
-      is_published: true,
-      published_at: new Date().toISOString(),
+      is_published: willBePublished,
+      published_at: willBePublished ? (editedPromotion?.published_at || new Date().toISOString()) : null,
     }
     const result = promotionForm.id
       ? await props.supabase.from('promotion_announcements').update(record).eq('id', promotionForm.id).select('id').single()
       : await props.supabase.from('promotion_announcements').insert({ ...record, created_by: session.value.user.id }).select('id').single()
     if (result.error) throw result.error
-    const { error: notifyError } = await props.supabase.functions.invoke('notify-promotion', { body: { promotion_id: result.data.id } })
+    let notifyError = null
+    if (willBePublished) notifyError = (await props.supabase.functions.invoke('notify-promotion', { body: { promotion_id: result.data.id } })).error
     await loadAdminData()
-    if (notifyError) message.value = `Offre ${editing ? 'modifiée' : 'publiée'} et visible sur le site. Envoi des e-mails non configuré : ${notifyError.message}`
-    else message.value = `Offre ${editing ? 'modifiée' : 'publiée'}, visible sur le site et notification demandée aux abonnés vérifiés.`
+    const label = editing ? 'modifiée' : 'publiée'
+    if (!willBePublished) message.value = `Offre ${label} et enregistrée comme brouillon.`
+    else if (notifyError) message.value = `Offre ${label} et visible sur le site. Envoi des e-mails non configuré : ${notifyError.message}`
+    else message.value = `Offre ${label}, visible sur le site et notification demandée aux abonnés vérifiés.`
     promotionForm.id = null
     promotionForm.title = ''
     promotionForm.message = ''
@@ -485,6 +545,29 @@ const unpublishPromotion = async (promotion) => {
     message.value = 'Offre retirée du site.'
     await loadAdminData()
     emit('catalog-changed')
+  }
+}
+
+const deletePromotion = async (promotion) => {
+  if (!props.supabase || !isAdmin.value || busy.value || !window.confirm(`Supprimer l’offre « ${promotion.title} » ?`)) return
+  busy.value = true
+  error.value = ''
+  message.value = ''
+  try {
+    const { error: deleteError } = await props.supabase.from('promotion_announcements').delete().eq('id', promotion.id)
+    if (deleteError) throw deleteError
+    if (promotionForm.id === promotion.id) {
+      promotionForm.id = null
+      promotionForm.title = ''
+      promotionForm.message = ''
+    }
+    message.value = 'Offre supprimée.'
+    await loadAdminData()
+    emit('catalog-changed')
+  } catch (deleteError) {
+    error.value = deleteError.message || 'Impossible de supprimer cette offre.'
+  } finally {
+    busy.value = false
   }
 }
 
@@ -647,6 +730,7 @@ onBeforeUnmount(() => {
             <label>INDICATIONS<textarea v-model.trim="productForm.indications" rows="3" /></label>
             <label>MODE D’EMPLOI<textarea v-model.trim="productForm.directions" rows="3" /></label>
             <label>COMPOSANTS<textarea v-model="productForm.composants" rows="5" /></label>
+            <label>INCI<textarea v-model.trim="productForm.inci" rows="4" /></label>
             <label>PRÉCAUTIONS<textarea v-model.trim="productForm.precautions" rows="3" /></label>
             <div class="account-form-row"><label>Prix (DT)<input v-model.number="productForm.price" type="number" min="0" step="0.001" required /></label><label>Prix avant remise (facultatif)<input v-model.number="productForm.compareAt" type="number" min="0" step="0.001" /></label></div>
             <label>Image principale<input type="file" accept="image/*" @change="selectMainImage" /></label>
@@ -659,7 +743,13 @@ onBeforeUnmount(() => {
             <div class="account-actions"><button class="btn" type="submit" :disabled="busy">Enregistrer</button><button class="account-secondary" type="button" @click="productEditorOpen = false">Annuler</button></div>
           </form>
           <div v-for="product in adminProducts" :key="product.id" class="account-admin-row">
-            <img :src="product.image_url" :alt="product.name" /><div><strong>{{ product.name }}</strong><span>{{ product.price_tnd }} DT · {{ product.is_active ? 'Publié' : 'Masqué' }}</span></div>
+            <img :src="product.image_url" :alt="product.name" />
+            <div>
+              <strong>{{ product.name }}</strong>
+              <span v-if="categoryTitles(product)" class="account-product-category">{{ categoryTitles(product) }}</span>
+              <span class="account-product-rating" :aria-label="`${Number(productRating(product)).toFixed(1)} / 5`">{{ starsFor(productRating(product)) }}</span>
+              <span>{{ formatAdminPrice(product.price_tnd) }}<s v-if="product.compare_at_tnd && product.compare_at_tnd > product.price_tnd">{{ formatAdminPrice(product.compare_at_tnd) }}</s> · {{ product.is_active ? 'Publié' : 'Masqué' }}</span>
+            </div>
             <button class="account-secondary" type="button" @click="editProduct(product)">Modifier</button><button class="account-danger" type="button" @click="deleteProduct(product)">Supprimer</button>
           </div>
         </section>
@@ -672,7 +762,7 @@ onBeforeUnmount(() => {
             <button class="btn" type="submit" :disabled="busy">{{ promotionForm.id ? 'Enregistrer la modification' : 'Publier l’offre' }}</button>
           </form>
           <p class="account-hint">L’offre est affichée sur le site dès sa publication. L’envoi d’e-mails nécessite la fonction Edge « notify-promotion » et les secrets Resend côté serveur ; sans eux, l’offre reste visible sur le site.</p>
-          <div v-for="promotion in promotions" :key="promotion.id" class="account-admin-row"><div><strong>{{ promotion.title }}</strong><span>{{ promotion.message }} · {{ promotion.is_published ? 'Publiée' : 'Brouillon' }}</span></div><button class="account-secondary" type="button" @click="editPromotion(promotion)">Modifier</button><button v-if="promotion.is_published" class="account-secondary" type="button" @click="unpublishPromotion(promotion)">Retirer du site</button></div>
+          <div v-for="promotion in promotions" :key="promotion.id" class="account-admin-row"><div><strong>{{ promotion.title }}</strong><span>{{ promotion.message }} · {{ promotion.is_published ? 'Publiée' : 'Brouillon' }}</span></div><button class="account-secondary" type="button" @click="editPromotion(promotion)">Modifier</button><button v-if="promotion.is_published" class="account-secondary" type="button" @click="unpublishPromotion(promotion)">Retirer du site</button><button class="account-danger" type="button" :disabled="busy" @click="deletePromotion(promotion)">Supprimer</button></div>
         </section>
 
         <section class="account-card">
@@ -712,6 +802,9 @@ onBeforeUnmount(() => {
 .account-admin-row img { width: 56px; height: 56px; object-fit: contain; background: #f8f8f8; }
 .account-image-preview { display: block; width: 120px; height: 120px; margin: 10px 0; object-fit: contain; background: #f8f8f8; border: 1px solid #eee; }
 .account-admin-row > div { flex: 1; }
+.account-product-category { display: block; margin-top: 3px; color: #666; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.account-product-rating { display: block; margin-top: 3px; color: #a9791c; font-size: .9rem; letter-spacing: .08em; }
+.account-admin-row s { margin-left: 8px; color: #999; }
 .account-admin-form { max-width: 760px; margin-bottom: 24px; padding: 18px; background: #f8f8f8; }
 .account-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .account-actions { display: flex; gap: 12px; align-items: center; }

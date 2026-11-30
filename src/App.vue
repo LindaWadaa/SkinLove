@@ -29,9 +29,8 @@ const playHeroVideo = () => {
 }
 
 const cfg = {
-  intro: 'Soins visage, corps & cheveux',
   about:
-    'SkinLove Cosmetic réunit des soins simples et efficaces pour une peau saine et lumineuse. Prendre soin de soi, chaque jour, sans compromis.',
+    'SkinLove Cosmetic réunit des soins simples et efficaces pour une peau saine et lumineuse et des cheveux sublimes. Prendre soin de soi, chaque jour, sans compromis.',
   address: 'Votre adresse, Tunisie',
   phone: '+216 26981973',
   whatsapp: '21626981973',
@@ -39,7 +38,7 @@ const cfg = {
   instagram: 'https://www.instagram.com/skinlove_cosmetic/',
   facebook: 'https://www.facebook.com/profile.php?id=61586202633435',
   tiktok: 'https://www.tiktok.com/',
-  heroVideo: '/header.mp4',
+  heroVideo: '/vd.mp4',
 }
 
 const cats = ref([
@@ -63,6 +62,7 @@ const cats = ref([
       { id: 1, name: 'Nova Glow — Sérum anti-taches', price: 64, desc: 'Sérum concentré pour un teint lumineux et unifié.', img: '/img4.png' },
       { id: 6, name: 'Nova Radiance — Crème correctrice anti-taches', price: 53, desc: 'Aide à améliorer l’apparence des taches pigmentaires et à unifier et illuminer le teint.', img: '/img3.png' },
       { id: 8, name: 'Écran solaire anti-taches SPF 50+', price: 60, desc: 'Haute protection SPF 50+ UVA/UVB, texture légère et fini invisible.', img: '/img2.png' },
+      { id: 21, name: 'SKINLOVE – LAIT CORPS ILLUMINATEUR', price: 35, desc: 'Hydratant • Unifiant • Au collagène — lait corps pour une peau douce, souple et lumineuse.', img: '/laiitt.png' },
     ],
   },
   { id: 'packs', title: 'Packs', tag: '-20%', items: [
@@ -77,10 +77,11 @@ const cats = ref([
   {
     id: 'accessoires', title: 'Accessoires',
     items: [
-      { id: 101, name: 'Chouchou', price: 5, desc: 'Chouchou doux pour attacher les cheveux sans les abîmer.', img: '/chouchou.png' },
+      { id: 101, name: 'Chouchou', price: 5, desc: 'Chouchou doux pour attacher les cheveux sans les abîmer.', img: '/chouchous.png' },
       { id: 102, name: 'Brosse', price: 10, desc: 'Brosse pour démêler les cheveux et faciliter le coiffage.', img: '/brosse.png' },
       { id: 103, name: 'Dermaroller', price: 15, desc: 'Dermaroller à utiliser sur le cuir chevelu avec la lotion anti-chute.', img: '/dermaroller.png' },
       { id: 104, name: 'Pince', price: 5, desc: 'Pince pour maintenir les cheveux pendant le coiffage.', img: '/pince.png' },
+      { id: 105, name: 'Trousse', price: 15, desc: 'Trousse pour ranger et transporter vos soins SkinLove.', img: '/trousse.png' },
     ],
   },
   { id: 'promotions', title: 'Promotions' },
@@ -158,7 +159,8 @@ const localizedProductNames = {
     10: 'Skincare Pack', 11: 'Anti-Blemish Routine', 12: 'Hair Care Pack — 4 Products', 13: 'Essential Hair Care Routine — 3 Products',
     16: 'Shine Shampoo', 17: 'Anti-Hair Loss Lotion', 18: 'Shine Hair Mask', 19: 'Shine Hair Serum',
      20: 'Brightening Routine Pack',
-     101: 'Scrunchie', 102: 'Hair Brush', 103: 'Derma Roller', 104: 'Hair Clip',
+     21: 'SKINLOVE – Illuminating Body Milk',
+      101: 'Scrunchie', 102: 'Hair Brush', 103: 'Derma Roller', 104: 'Hair Clip', 105: 'Toiletry Bag',
    },
   ar: {
     1: 'نوفا غلو — سيروم مضاد للبقع الداكنة', 2: 'بلسم شفاه ممتلئ', 3: 'ثنائي أقنعة الوجه', 4: 'رذاذ الوجه',
@@ -166,7 +168,8 @@ const localizedProductNames = {
     10: 'باقة العناية بالبشرة', 11: 'روتين مضاد للشوائب', 12: 'باقة العناية بالشعر — 4 منتجات', 13: 'باقة العناية الأساسية بالشعر — 3 منتجات',
     16: 'شامبو اللمعان', 17: 'مستحضر مضاد لتساقط الشعر', 18: 'قناع لمعان الشعر', 19: 'سيروم لمعان الشعر',
      20: 'باقة روتين التفتيح',
-     101: 'ربطة شعر', 102: 'فرشاة شعر', 103: 'أسطوانة ديرما', 104: 'مشبك شعر',
+     21: 'سكين لوف — حليب الجسم المضيء',
+      101: 'ربطة شعر', 102: 'فرشاة شعر', 103: 'أسطوانة ديرما', 104: 'مشبك شعر', 105: 'حقيبة أدوات',
    },
 }
 const productName = (product) => localizedProductNames[siteLanguage.value]?.[product.id] || product.name
@@ -175,20 +178,22 @@ const localizedDescriptions = {
     2: 'Hydrates and plumps the lips with a glossy finish.', 3: 'Two masks for refreshed and soothed skin.', 4: 'Instant freshness and lightweight hydration.',
     8: 'High protection with an invisible finish.', 10: 'Skincare pack at 50% off with free delivery.', 11: 'A targeted routine for clearer-looking skin.',
      20: 'Brightening routine pack combining Nova Glow serum, Nova Pamplemousse cleansing foam and Nova Radiance cream.',
+     21: 'Moisturising, evening and collagen-enriched body milk for soft, supple and radiant skin.',
      101: 'Soft scrunchie to tie hair without damaging it.', 102: 'Brush for detangling hair and easier styling.',
-     103: 'Derma roller for the scalp, to use with the anti-hair loss lotion.', 104: 'Clip to hold hair in place while styling.',
+      103: 'Derma roller for the scalp, to use with the anti-hair loss lotion.', 104: 'Clip to hold hair in place while styling.', 105: 'Bag to store and carry your SkinLove products.',
    },
   ar: {
     2: 'يرطب الشفاه ويمنحها مظهرًا ممتلئًا ولامعًا.', 3: 'قناعا وجه لبشرة منتعشة وهادئة.', 4: 'انتعاش فوري وترطيب خفيف.',
     8: 'حماية عالية بلمسة غير مرئية.', 10: 'باقة عناية بالبشرة بخصم 50٪ مع توصيل مجاني.', 11: 'روتين مخصص لبشرة أكثر صفاءً.',
      20: 'باقة روتين التفتيح تضم سيروم نوفا غلو ورغوة نوفا جريب فروت وكريم نوفا راديانس.',
+     21: 'حليب جسم مرطب وموحّد غني بالكولاجين لبشرة ناعمة ومرنة ومشرقة.',
      101: 'ربطة شعر ناعمة تربط الشعر دون إتلافه.', 102: 'فرشاة لتسريح الشعر وتسهيل تصفيفه.',
-     103: 'أسطوانة ديرما لفروة الرأس، تُستخدم مع مستحضر الحد من تساقط الشعر.', 104: 'مشبك لتثبيت الشعر أثناء التصفيف.',
+      103: 'أسطوانة ديرما لفروة الرأس، تُستخدم مع مستحضر الحد من تساقط الشعر.', 104: 'مشبك لتثبيت الشعر أثناء التصفيف.', 105: 'حقيبة لحفظ مستحضرات سكين لوف ونقلها.',
    },
 }
 const productDescription = (product) => localizedDescriptions[siteLanguage.value]?.[product.id] || product.desc
 const tick = 'SKINLOVE — GLOW — SKINCARE — LIVRAISON EN TUNISIE — '
-const promotionEndsAt = new Date('2026-11-30T23:59:00+01:00').getTime()
+const promotionEndsAt = new Date('2027-01-01T23:59:00+01:00').getTime()
 const loadSavedCart = () => {
   try {
     const saved = JSON.parse(localStorage.getItem('skinlove-cart') || '[]')
@@ -199,6 +204,14 @@ const loadSavedCart = () => {
 }
 const cart = ref(loadSavedCart())
 const catalogProductIds = ref(new Set())
+const readDeletedProductIds = () => {
+  try { return new Set(JSON.parse(localStorage.getItem('skinlove-deleted-products') || '[]')) } catch { return new Set() }
+}
+const deletedProductIds = ref(readDeletedProductIds())
+const registerDeletedProduct = (id) => {
+  deletedProductIds.value = new Set([...deletedProductIds.value, Number(id)])
+  localStorage.setItem('skinlove-deleted-products', JSON.stringify([...deletedProductIds.value]))
+}
 const supportedLanguages = ['fr', 'en', 'ar']
 const siteLanguage = ref(supportedLanguages.includes(localStorage.getItem('skinlove-language')) ? localStorage.getItem('skinlove-language') : 'fr')
 const tr = (fr, en, ar) => ({ fr, en, ar })[siteLanguage.value]
@@ -225,6 +238,7 @@ const slugify = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 const productDetails = {
   1: {
     title: 'Sérum anti-taches booster éclat',
+    inci: 'Aqua, Propylene Glycol, Niacinamide, Sodium Ascorbyl Phosphate, Hydroxyethylcellulose, Tocopherol, Sodium Hyaluronate, Polysorbate 20, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone.',
     content: {
       fr: {
         title: 'Nova Glow — Sérum anti-taches booster éclat',
@@ -256,6 +270,7 @@ const productDetails = {
   },
   5: {
     title: 'Nova Pamplemousse — Mousse nettoyante visage',
+    inci: 'Aqua, Citrus Limon Fruit Water, Citrus Grandis Fruit Water, Propylene Glycol, Coco-Glucoside, Cocamidopropyl Betaine, Niacinamide, Glycyrrhiza Glabra Root Extract, Boswellia Serrata Resin Extract, Polysorbate 20, Parfum, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone.',
     content: {
       fr: {
         title: 'Nova Pamplemousse — Mousse nettoyante visage',
@@ -289,6 +304,7 @@ const productDetails = {
   },
   6: {
     title: 'Crème correctrice anti-taches',
+    inci: 'Aqua, Boswellia Serrata Water, Propylene Glycol, Prunus Amygdalus Dulcis Oil, Niacinamide, Alpha-Arbutin, Glycyrrhiza Glabra Root Extract, Sodium Polyacrylate, C13-14 Isoparaffin, Laureth-7, Tocopherol, Parfum, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone',
     content: {
       fr: {
         title: 'Nova Radiance — Crème correctrice anti-taches',
@@ -326,19 +342,19 @@ const productDetails = {
         indications: 'Émulsion fluide SPF 50+ à large spectre UVA/UVB (PA++++). Hydratante et antioxydante, elle aide à prévenir les taches et le photo-vieillissement. Légère, non grasse et invisible, elle convient même aux peaux sensibles. Flacon de 50 ml.',
         directions: 'Appliquer uniformément sur la peau avant l’exposition au soleil. Renouveler régulièrement l’application, notamment après la baignade, la transpiration ou s’être essuyé. Résistant à l’eau et à la sueur.',
         composants: [
-          'Acide Hyaluronique',
-          'Hydrate intensément la peau.',
-          'Maintient l’hydratation.',
-          'Aide à repulper la peau.',
-          '3. Collagène',
-          'Aide à améliorer l’élasticité de la peau.',
-          'Contribue à maintenir une peau souple et douce.',
-          '4. Panthénol (Vitamine B5)',
-          'Apaise la peau.',
-          'Aide à renforcer la barrière cutanée.',
-          'Maintient l’hydratation.',
-          '5. Vitamine E (Tocopheryl Acetate)',
-          'Antioxydant.',
+          'Acide Hyaluronique:',
+          '  Hydrate intensément la peau.',
+          '  Maintient l’hydratation.',
+          '  Aide à repulper la peau.',
+          'Collagène:',
+          '  Aide à améliorer l’élasticité de la peau.',
+          '  Contribue à maintenir une peau souple et douce.',
+          'Panthénol (Vitamine B5):',
+          '  Apaise la peau.',
+          '  Aide à renforcer la barrière cutanée.',
+          '  Maintient l’hydratation.',
+          'Vitamine E (Tocopheryl Acetate):',
+          '  Antioxydant.',
         ],
         precautions: 'Usage externe uniquement. Éviter le contact avec les yeux. Ne pas appliquer sur une peau irritée. En cas d’irritation, cesser l’utilisation. Conserver entre 15 et 25 °C, à l’abri de la lumière.',
         composition: 'Aqua, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Triazone, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Terephthalylidene Dicamphor Sulfonic Acid, Ethylhexyl Salicylate, Diethylhexyl Butamido Triazone, Glycerin, C12-15 Alkyl Benzoate, Niacinamide, Acrylates/Acrylamide Copolymer, Polysorbate-85, Caprylic/Capric Triglyceride, Prunus Amygdalus Dulcis Oil, Phenylbenzimidazole Sulfonic Acid, Butyl Salicylate, Panthenol, Sodium Hyaluronate, Collagen, Tocopheryl Acetate, Allantoin, Phenoxyethanol, Ethylhexylglycerin, Parfum.',
@@ -348,22 +364,49 @@ const productDetails = {
         indications: 'Broad-spectrum SPF 50+ UVA/UVB (PA++++) fluid sunscreen. Hydrating and antioxidant, it helps prevent dark spots and photoaging. Lightweight, non-greasy and invisible, it suits even sensitive skin. 50 ml.',
         directions: 'Apply evenly to the skin before sun exposure. Reapply regularly, especially after swimming, sweating or towel drying. Water- and sweat-resistant.',
         composants: [
-          'Hyaluronic Acid',
-          'Intensely hydrates the skin.',
-          'Helps maintain hydration.',
-          'Helps plump the skin.',
-          '3. Collagen',
-          'Helps improve skin elasticity.',
-          'Contributes to keeping skin supple and soft.',
-          '4. Panthenol (Vitamin B5)',
-          'Soothes the skin.',
-          'Helps strengthen the skin barrier.',
-          'Helps maintain hydration.',
-          '5. Vitamin E (Tocopheryl Acetate)',
-          'Antioxidant.',
+          'Hyaluronic Acid:',
+          '  Intensely hydrates the skin.',
+          '  Maintains hydration.',
+          '  Helps plump the skin.',
+          'Collagen:',
+          '  Helps improve skin elasticity.',
+          '  Contributes to keeping skin supple and soft.',
+          'Panthenol (Vitamin B5):',
+          '  Soothes the skin.',
+          '  Helps strengthen the skin barrier.',
+          '  Maintains hydration.',
+          'Vitamin E (Tocopheryl Acetate):',
+          '  Antioxidant.',
         ],
         precautions: 'For external use only. Avoid contact with eyes. Do not apply to irritated skin. Discontinue use if irritation occurs. Store between 15 and 25 °C, away from light.',
         composition: 'Aqua, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Triazone, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Terephthalylidene Dicamphor Sulfonic Acid, Ethylhexyl Salicylate, Diethylhexyl Butamido Triazone, Glycerin, C12-15 Alkyl Benzoate, Niacinamide, Acrylates/Acrylamide Copolymer, Polysorbate-85, Caprylic/Capric Triglyceride, Prunus Amygdalus Dulcis Oil, Phenylbenzimidazole Sulfonic Acid, Butyl Salicylate, Panthenol, Sodium Hyaluronate, Collagen, Tocopheryl Acetate, Allantoin, Phenoxyethanol, Ethylhexylglycerin, Parfum.',
+      },
+    },
+  },
+  21: {
+    title: 'SKINLOVE – LAIT CORPS ILLUMINATEUR',
+    content: {
+      fr: {
+        title: 'SKINLOVE – LAIT CORPS ILLUMINATEUR',
+        indications: 'Hydratant • Unifiant • Au collagène : le lait corps Skinlove hydrate la peau et lui apporte douceur, souplesse et éclat au quotidien.',
+        directions: 'Appliquer quotidiennement sur une peau propre et sèche, de préférence après la douche. Masser délicatement jusqu’à absorption complète. Insister sur les zones sèches.',
+        composants: [
+          'Collagène : aide à maintenir l’hydratation de la peau.',
+          'Contribue à préserver la souplesse cutanée.',
+          'Forme un film protecteur qui aide à limiter la perte en eau.',
+          'Laisse la peau douce et lisse au toucher.',
+        ],
+      },
+      en: {
+        title: 'SKINLOVE – Illuminating Body Milk',
+        indications: 'Moisturising • Evening • With collagen: SkinLove body milk hydrates the skin and brings softness, suppleness and radiance every day.',
+        directions: 'Apply daily to clean, dry skin, preferably after showering. Massage gently until fully absorbed. Focus on dry areas.',
+        composants: [
+          'Collagen: helps maintain skin hydration.',
+          'Helps preserve skin suppleness.',
+          'Forms a protective film that helps limit water loss.',
+          'Leaves skin soft and smooth to the touch.',
+        ],
       },
     },
   },
@@ -384,6 +427,7 @@ const productDetails = {
   },
   16: {
     title: 'Shampooing brillance',
+    inci: 'Aqua, Cocamidopropyl Betaine, Coco-Glucoside, Betaine, Niacinamide, Panthenol, Prunus Amygdalus Dulcis Seed Extract, Rosmarinus Officinalis Leaf Extract, Polyquaternium-10, Propylene Glycol, Citric Acid, Parfum, Methylchloroisothiazolinone',
     content: {
       fr: {
         title: 'Shampooing brillance',
@@ -415,6 +459,7 @@ const productDetails = {
   },
   17: {
     title: 'Lotion anti-chute',
+    inci: 'Aqua, Propylene Glycol, Niacinamide, Serenoa Serrulata Fruit Extract, Paullinia Cupana Seed Extract, Polysorbate 20, Rosmarinus Officinalis Leaf Oil, Citric Acid, Methylchloroisothiazolinone, Methylisothiazolinone, Limonene*, Linalool*.',
     content: {
       fr: {
         title: 'Lotion anti-chute',
@@ -446,6 +491,7 @@ const productDetails = {
   },
   18: {
     title: 'Masque brillance',
+    inci: 'Aqua, Aloe Barbadensis Leaf Juice, Cetearyl Alcohol, Behentrimonium Methosulfate, Cocos Nucifera Oil, Prunus Amygdalus Dulcis Oil, Glycerin, Avena Sativa Kernel Extract, Prunus Amygdalus Dulcis Seed Extract, Panthenol, Cera Alba, Polyquaternium-10, Parfum, Tocopherol, Methylchloroisothiazolinone, Methylisothiazolinone, Lactic Acid.',
     content: {
       fr: {
         title: 'Masque capillaire hydratant et nourrissant',
@@ -477,6 +523,7 @@ const productDetails = {
   },
   19: {
     title: 'Sérum brillance',
+    inci: 'Coco-Caprylate/Caprate, Cyclopentasiloxane, Dimethicone, Argania Spinosa Kernel Oil, Prunus Amygdalus Dulcis Oil, Tocopherol, Parfum.',
     content: {
       fr: {
         title: 'Sérum capillaire brillance',
@@ -615,7 +662,29 @@ const productDetails = {
       },
     },
   },
+  105: {
+    title: 'Trousse',
+    content: {
+      fr: {
+        title: 'Trousse',
+        indications: 'Trousse pour ranger et transporter vos soins SkinLove.',
+        directions: 'Ranger les soins dans la trousse après chaque utilisation.',
+      },
+      en: {
+        title: 'Toiletry Bag',
+        indications: 'Bag to store and carry your SkinLove products.',
+        directions: 'Store the products in the bag after each use.',
+      },
+    },
+  },
 }
+const catalogSeedItems = cats.value.flatMap((category) =>
+  (category.items || []).filter((item) => item.img).map((item) => ({
+    ...item,
+    categoryIds: [category.id],
+    details: productDetails[item.id]?.content?.fr || { indications: item.desc },
+  })),
+)
 const arabicProductContent = {
   1: {
     title: 'نوفا غلو — سيروم معزز للإشراقة ومضاد للبقع',
@@ -714,6 +783,11 @@ const arabicProductContent = {
     indications: 'روتين أساسي يتكوّن من شامبو اللمعان، وقناع اللمعان، وسيروم اللمعان.',
     directions: 'يُستخدم كل منتج وفق تعليماته. يوضع القناع بعد غسل الشعر بالشامبو، ثم يوضع السيروم على طول الشعر والأطراف.',
   },
+  21: {
+    title: 'سكين لوف — حليب الجسم المضيء',
+    indications: 'مرطب • موحّد • بالكولاجين: حليب الجسم سكين لوف يرطب البشرة ويمنحها نعومة ومرونة وإشراقة يوميًا.',
+    directions: 'يُوضع يوميًا على بشرة نظيفة وجافة، ويفضّل بعد الاستحمام. يُدلَّك بلطف حتى الامتصاص الكامل، مع التركيز على المناطق الجافة.',
+  },
   101: {
     title: 'ربطة شعر',
     indications: 'إكسسوار لربط الشعر دون شدّه أو إتلافه.',
@@ -735,13 +809,18 @@ const arabicProductContent = {
     indications: 'مشبك لتثبيت الشعر أثناء التصفيف أو وضع المستحضر.',
     directions: 'يُثبَّت المشبك على الجزء المطلوب تثبيته، ثم يُزال بعد التصفيف.',
   },
+  105: {
+    title: 'حقيبة أدوات',
+    indications: 'حقيبة لحفظ مستحضرات سكين لوف ونقلها.',
+    directions: 'ضع المستحضرات داخل الحقيبة بعد كل استخدام.',
+  },
 }
 const products = computed(() => all.value.filter((product) => product.img || featuredProducts.some((featured) => featured.id === product.id)).map((product) => {
   const saleExpired = product.off && clockNow.value >= promotionEndsAt
   const current = saleExpired
     ? { ...product, price: Math.round(product.price / (1 - product.off / 100)), off: undefined }
     : product
-  return { ...current, slug: slugify(product.name), displayName: productName(current), ...productDetails[current.id] }
+  return { ...current, slug: slugify(product.name), displayName: productName(current), categoryIds: current.categoryIds || [], ...productDetails[current.id] }
 }))
 const promotionCountdown = computed(() => {
   const secondsLeft = Math.max(0, Math.floor((promotionEndsAt - clockNow.value) / 1000))
@@ -788,8 +867,8 @@ const refreshCatalog = async () => {
   cats.value = cats.value.map((category) => ({
     ...category,
     items: [
-      ...dbProducts.filter((product) => product.categoryIds.includes(category.id)).map(({ categoryIds, ...product }) => product),
-      ...(category.items || []).filter((item) => item.img && !loadedProductIds.has(item.id)),
+      ...dbProducts.filter((product) => product.categoryIds.includes(category.id)).map((product) => ({ ...product })),
+      ...(category.items || []).filter((item) => item.img && !loadedProductIds.has(item.id) && !deletedProductIds.value.has(item.id)),
     ],
     productIds: [],
   }))
@@ -814,6 +893,10 @@ const refreshAnnouncements = async () => {
   announcements.value = data || []
 }
 const refreshSiteData = () => { refreshCatalog(); refreshAnnouncements(); loadProductRatings() }
+const handleCatalogChanged = (payload) => {
+  if (payload?.deletedId != null) registerDeletedProduct(payload.deletedId)
+  refreshSiteData()
+}
 const toggleNotifications = () => {
   notificationOpen.value = !notificationOpen.value
   if (!notificationOpen.value || !announcements.value.length) return
@@ -890,12 +973,23 @@ const currentLocalizedContent = computed(() => {
   }
   return currentProduct.value?.content?.[productLanguage.value]
 })
-const contentField = (field) => currentProduct.value?.details?.[field] || currentLocalizedContent.value?.[field] || currentProduct.value?.content?.fr?.[field] || currentProduct.value?.[field] || ''
+const contentField = (field) => {
+  const details = currentProduct.value?.details
+  if (details && Object.prototype.hasOwnProperty.call(details, field)) return details[field]
+  if (currentProduct.value?.id === 8 && field === 'composants') return productDetails[8].content.fr.composants
+  return currentLocalizedContent.value?.[field] || currentProduct.value?.content?.fr?.[field] || currentProduct.value?.[field] || ''
+}
 const composantsList = computed(() => {
   const value = contentField('composants') || currentProduct.value?.composition
-  if (Array.isArray(value)) return value
-  if (value) return [value]
-  return [tr('La composition détaillée sera bientôt disponible.', 'Detailed ingredients will be available soon.', 'ستتوفر قائمة المكونات التفصيلية قريبًا.')]
+  const items = Array.isArray(value) ? value : value ? [String(value)] : [tr('La composition détaillée sera bientôt disponible.', 'Detailed ingredients will be available soon.', 'ستتوفر قائمة المكونات التفصيلية قريبًا.')]
+  const groups = []
+  for (const entry of items) {
+    const line = String(entry)
+    if (/:\s*$/.test(line)) groups.push({ name: line.replace(/:\s*$/, '').trim(), lines: [] })
+    else if (groups.length && /^\s/.test(line)) groups[groups.length - 1].lines.push(line.trim())
+    else groups.push({ name: '', lines: [line] })
+  }
+  return groups
 })
 const isProductPage = ref(window.location.pathname.startsWith('/product/'))
 const isCheckout = ref(window.location.pathname === '/checkout' || window.location.pathname === '/checkout/')
@@ -919,8 +1013,8 @@ const selectCity = (city) => { checkoutForm.city = city; cityOpen.value = false;
 const shipping = computed(() => cart.value.some((item) => item.freeShipping && item.off) ? 0 : 8)
 const formatDT = (amount) => `${new Intl.NumberFormat('fr-TN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(amount)} DT`
 const detailTab = ref('usage')
-const accessoryIds = new Set([101, 102, 103, 104])
-const isAccessoryProduct = computed(() => accessoryIds.has(currentProduct.value?.id))
+const accessoryIds = new Set([101, 102, 103, 104, 105])
+const isAccessoryProduct = computed(() => accessoryIds.has(currentProduct.value?.id) || Boolean(currentProduct.value?.categoryIds?.includes('accessoires')))
 watch(isAccessoryProduct, (accessory) => { detailTab.value = accessory ? 'precautions' : 'usage' }, { immediate: true })
 const packIds = new Set([10, 11, 12, 13, 20])
 const isPackProduct = computed(() => packIds.has(currentProduct.value?.id))
@@ -939,7 +1033,7 @@ const openProduct = (product) => {
   isAccountPage.value = false
   isCheckout.value = false
   isProductPage.value = true
-  detailTab.value = accessoryIds.has(product.id) ? 'precautions' : 'usage'
+  detailTab.value = isAccessoryProduct.value ? 'precautions' : 'usage'
   productGalleryIndex.value = 0
   sel.value = null
   window.scrollTo(0, 0)
@@ -1270,8 +1364,10 @@ onBeforeUnmount(() => {
     <video v-if="cfg.heroVideo" ref="heroVideoEl" :src="cfg.heroVideo" autoplay muted loop playsinline webkit-playsinline x5-playsinline preload="auto" disablepictureinpicture @loadeddata="playHeroVideo" @canplay="playHeroVideo" @playing="heroVideoPlaying = true" @pause="heroVideoPlaying = false" />
     <div v-if="cfg.heroVideo && !heroVideoPlaying" class="hero-video-cover" @pointerdown="playHeroVideo" @click="playHeroVideo"></div>
     <div class="hin">
-      <h1><span><i>Love your</i></span><span><i>skin</i></span></h1>
-      <p class="up">{{ tr(cfg.intro, 'Face, body & hair care', 'العناية بالوجه والجسم والشعر') }}</p>
+      <h1 class="hero-titles">
+        <span class="hero-title-group"><span><i>Love</i></span><span><i>your</i></span><span><i>skin</i></span></span>
+        <span class="hero-title-group"><span><i>Love</i></span><span><i>your</i></span><span><i>Hair</i></span></span>
+      </h1>
       <a class="cta up" href="#routine-coup-eclat" @click.prevent="openNavCategories({ categoryIds: ['routine-coup-eclat'] })">{{ tr('Découvrir', 'Discover', 'اكتشفي') }}</a>
     </div>
   </section>
@@ -1419,17 +1515,24 @@ onBeforeUnmount(() => {
       <nav class="detail-tabs" :aria-label="tr('Détails du produit', 'Product details', 'تفاصيل المنتج')" role="tablist">
         <button v-if="!isAccessoryProduct" role="tab" :aria-selected="detailTab === 'usage'" :class="{ active: detailTab === 'usage' }" @click="detailTab = 'usage'">{{ tr('MODE D’EMPLOI', 'DIRECTIONS', 'طريقة الاستعمال') }}</button>
         <button v-if="contentField('precautions')" role="tab" :aria-selected="detailTab === 'precautions'" :class="{ active: detailTab === 'precautions' }" @click="detailTab = 'precautions'">{{ tr('PRÉCAUTIONS', 'PRECAUTIONS', 'الاحتياطات') }}</button>
-        <button v-if="!isAccessoryProduct && !isPackProduct" role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSANTS', 'INGREDIENTS', 'المكونات') }}</button>
+        <button v-if="!isAccessoryProduct && !isPackProduct" role="tab" :aria-selected="detailTab === 'composition'" :class="{ active: detailTab === 'composition' }" @click="detailTab = 'composition'">{{ tr('COMPOSANTS (INCI)', 'INGREDIENTS (INCI)', 'المكونات (INCI)') }}</button>
         <button v-if="!isAccessoryProduct" role="tab" :aria-selected="detailTab === 'avis'" :class="{ active: detailTab === 'avis' }" @click="detailTab = 'avis'">{{ tr('AVIS', 'REVIEWS', 'التقييمات') }}</button>
       </nav>
       <div class="detail-content" role="tabpanel">
-        <p v-if="detailTab === 'usage'">{{ contentField('directions') || tr(`Utiliser ${currentProduct.name.toLowerCase()} selon votre routine de soin habituelle.`, `Use ${productName(currentProduct).toLowerCase()} as part of your usual care routine.`, `استخدم ${productName(currentProduct)} ضمن روتين العناية المعتاد.`) }}</p>
+        <p v-if="detailTab === 'usage'">{{ contentField('directions') }}</p>
         <p v-else-if="detailTab === 'precautions'">{{ contentField('precautions') }}</p>
         <div v-else-if="detailTab === 'composition'" class="composants-block">
           <h3>{{ tr('ACTIFS & BIENFAITS', 'ACTIVE INGREDIENTS & BENEFITS', 'المكونات الفعالة والفوائد') }}</h3>
           <ul class="composants-list">
-            <li v-for="(item, index) in composantsList" :key="index">{{ item }}</li>
+            <li v-for="(group, index) in composantsList" :key="index">
+              <template v-if="group.name"><strong>{{ group.name }}</strong><span v-for="(line, lineIndex) in group.lines" :key="lineIndex" class="composants-line">{{ line }}</span></template>
+              <template v-else>{{ group.lines[0] }}</template>
+            </li>
           </ul>
+          <template v-if="contentField('inci')">
+            <h3 class="inci-title">INCI</h3>
+            <p class="inci-list">{{ contentField('inci') }}</p>
+          </template>
         </div>
         <div v-else class="reviews-tab">
           <div class="rating-summary">
@@ -1456,13 +1559,13 @@ onBeforeUnmount(() => {
     </section>
   </main>
 
-  <AccountPage v-if="isAccountPage" :supabase="supabase" :categories="cats" :product-content="productDetails" @home="goHome" @catalog-changed="refreshSiteData" />
+  <AccountPage v-if="isAccountPage" :supabase="supabase" :categories="cats" :product-content="productDetails" :product-ratings="productRatings" :catalog-seed="catalogSeedItems" :composants-fix="productDetails[8].content.fr.composants" :deleted-product-ids="deletedProductIds" @home="goHome" @catalog-changed="handleCatalogChanged" />
 
   <footer v-if="!isProductPage && !isCheckout && !isAccountPage" id="contact">
     <div class="fg">
       <div class="rv">
         <div class="fl">SKINLOVE</div>
-        <p class="footer-about">{{ tr(cfg.about, 'SkinLove Cosmetic brings together simple, effective care for healthy, radiant skin. Take care of yourself every day, without compromise.', 'تجمع سكين لوف مستحضرات عناية بسيطة وفعالة لبشرة صحية ومشرقة. اعتني بنفسك كل يوم دون تنازل.') }}</p>
+        <p class="footer-about">{{ tr(cfg.about, 'SkinLove Cosmetic brings together simple, effective care for healthy, radiant skin and beautiful hair. Take care of yourself every day, without compromise.', 'تجمع سكين لوف مستحضرات عناية بسيطة وفعالة لبشرة صحية ومشرقة وشعر جميل. اعتني بنفسك كل يوم دون تنازل.') }}</p>
       </div>
       <div class="rv">
         <h4 class="up">{{ tr('Contactez-nous', 'Contact us', 'اتصل بنا') }}</h4>
