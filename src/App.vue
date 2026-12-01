@@ -8,6 +8,14 @@ const web3FormsAccessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '6c16856
 
 const heroVideoEl = ref(null)
 const heroVideoPlaying = ref(false)
+const heroVideoTime = ref(0)
+const heroTitles = computed(() => ({
+  skin: heroVideoTime.value < 10,
+  hair: heroVideoTime.value >= 10,
+}))
+const updateHeroVideoTime = () => {
+  heroVideoTime.value = heroVideoEl.value?.currentTime || 0
+}
 let heroVideoRetries = 0
 let heroVideoRetryTimer = null
 
@@ -66,14 +74,13 @@ const cats = ref([
     ],
   },
   { id: 'packs', title: 'Packs', tag: '-20%', items: [
-    { id: 10, name: 'Pack Skincare', price: 108, off: 50, freeShipping: true, desc: 'Pack skincare à moitié prix, avec livraison gratuite.', img: '/skincare2.png', gallery: ['/skincare2.png', '/skincare1.png'] },
+    { id: 10, name: 'Pack Skincare', price: 108, off: 50, freeShipping: true, desc: 'Pack skincare à moitié prix, avec livraison gratuite.', img: '/nouv.png', gallery: ['/nouv.png', '/skincare1.png'] },
     { id: 11, name: 'Routine anti-imperfections', price: 92, off: 19, desc: 'Une routine ciblée pour une peau nette.' },
     { id: 12, name: 'Pack Hair care — 4 produits', price: 84.7, off: 30, freeShipping: true, desc: '4 soins capillaires avec un chouchou et un dermaroller offerts. Livraison gratuite.', img: '/55.png', gallery: ['/55.png', '/1.png'] },
     { id: 13, name: 'Pack routine cheveux essentiel — 3 produits', price: 60.8, off: 20, desc: 'Shampooing brillance, masque brillance et sérum brillance pour nettoyer, nourrir et faire briller les cheveux.', img: '/image.png', gallery: ['/image.png', '/Gemini_Generated_Image_vh1z25vh1z25vh1z.jpg'] },
     { id: 20, name: 'Pack routine éclaircissante', price: 155, desc: 'Pack combinant Nova Glow — Sérum anti-taches, Nova Pamplemousse — Mousse nettoyante visage et Nova Radiance — Crème correctrice anti-taches.', img: '/skincare.png' },
   ] },
-  { id: 'routine-brillance', title: 'Routine capillaire', productIds: [16, 18, 19] },
-  { id: 'soin-anti-chute', title: 'Soin anti-chute', productIds: [17] },
+  { id: 'routine-brillance', title: 'Routine capillaire', productIds: [16, 17, 18, 19] },
   {
     id: 'accessoires', title: 'Accessoires',
     items: [
@@ -126,7 +133,7 @@ const navItems = [
   { label: 'Nouveautés', href: '#nouveautes', categoryIds: ['nouveautes'] },
   { label: 'Packs', href: '#packs', categoryIds: ['packs'] },
   { label: 'Visage', href: '#routine-coup-eclat', categoryIds: ['routine-coup-eclat'] },
-  { label: 'Cheveux', href: '#routine-brillance', categoryIds: ['packs', 'routine-brillance', 'soin-anti-chute'] },
+  { label: 'Cheveux', href: '#routine-brillance', categoryIds: ['packs', 'routine-brillance'] },
   { label: 'Accessoires', href: '#accessoires', categoryIds: ['accessoires'] },
 ]
 const navLabel = (label) => {
@@ -146,7 +153,6 @@ const categoryLabel = (category) => {
     'routine-coup-eclat': { en: 'Brightening routine', ar: 'روتين التفتيح' },
     packs: { en: 'Packs', ar: 'الباقات' },
     'routine-brillance': { en: 'Hair care routine', ar: 'روتين العناية بالشعر' },
-    'soin-anti-chute': { en: 'Anti-hair loss care', ar: 'العناية المضادة لتساقط الشعر' },
     accessoires: { en: 'Accessories', ar: 'الإكسسوارات' },
     promotions: { en: 'Promotions', ar: 'التخفيضات' },
   }
@@ -678,6 +684,9 @@ const productDetails = {
     },
   },
 }
+const catalogImageOverrides = {
+  10: { img: '/nouv.png', gallery: ['/nouv.png', '/skincare1.png'] },
+}
 const catalogSeedItems = cats.value.flatMap((category) =>
   (category.items || []).filter((item) => item.img).map((item) => ({
     ...item,
@@ -849,16 +858,18 @@ const refreshCatalog = async () => {
   const dbProducts = data.map((row) => {
     const price = Number(row.price_tnd)
     const compareAt = row.compare_at_tnd == null ? null : Number(row.compare_at_tnd)
+    const categoryIds = [...new Set((row.category_ids || []).map((id) => id === 'soin-anti-chute' ? 'routine-brillance' : id))]
+    if (Number(row.id) === 17 && !categoryIds.includes('routine-brillance')) categoryIds.push('routine-brillance')
     return {
       id: Number(row.id),
       name: row.name,
       desc: row.description,
       price,
       off: compareAt && compareAt > price ? Math.round((1 - price / compareAt) * 100) : undefined,
-      img: row.image_url,
-      gallery: row.gallery_urls?.length ? row.gallery_urls : null,
+      img: catalogImageOverrides[Number(row.id)]?.img || row.image_url,
+      gallery: catalogImageOverrides[Number(row.id)]?.gallery || (row.gallery_urls?.length ? row.gallery_urls : null),
       freeShipping: row.free_shipping,
-      categoryIds: row.category_ids || [],
+      categoryIds,
       details: row.details || {},
     }
   })
@@ -1365,12 +1376,12 @@ onBeforeUnmount(() => {
   </section>
   <div v-else>
   <section id="top" class="hero">
-    <video v-if="cfg.heroVideo" ref="heroVideoEl" :src="cfg.heroVideo" autoplay muted loop playsinline webkit-playsinline x5-playsinline preload="auto" disablepictureinpicture @loadeddata="playHeroVideo" @canplay="playHeroVideo" @playing="heroVideoPlaying = true" @pause="heroVideoPlaying = false" />
+    <video v-if="cfg.heroVideo" ref="heroVideoEl" :src="cfg.heroVideo" autoplay muted loop playsinline webkit-playsinline x5-playsinline preload="auto" disablepictureinpicture @loadeddata="playHeroVideo" @canplay="playHeroVideo" @timeupdate="updateHeroVideoTime" @seeked="updateHeroVideoTime" @ended="heroVideoTime = 0" @playing="heroVideoPlaying = true" @pause="heroVideoPlaying = false" />
     <div v-if="cfg.heroVideo && !heroVideoPlaying" class="hero-video-cover" @pointerdown="playHeroVideo" @click="playHeroVideo"></div>
     <div class="hin">
       <h1 class="hero-titles">
-        <span class="hero-title-group"><span><i>Love</i></span><span><i>your</i></span><span><i>skin</i></span></span>
-        <span class="hero-title-group"><span><i>Love</i></span><span><i>your</i></span><span><i>Hair</i></span></span>
+        <span v-if="heroTitles.skin" key="skin" class="hero-title-group"><span><i>Love</i></span><span><i>your</i></span><span><i>skin</i></span></span>
+        <span v-if="heroTitles.hair" key="hair" class="hero-title-group"><span><i>Love</i></span><span><i>your</i></span><span><i>Hair</i></span></span>
       </h1>
       <a class="cta up" href="#routine-coup-eclat" @click.prevent="openNavCategories({ categoryIds: ['routine-coup-eclat'] })">{{ tr('Découvrir', 'Discover', 'اكتشفي') }}</a>
     </div>
@@ -1453,7 +1464,7 @@ onBeforeUnmount(() => {
               <small v-if="cityError" class="city-error">{{ tr('Choisissez une ville dans la liste.', 'Choose a city from the list.', 'اختر مدينة من القائمة.') }}</small>
             </div>
           </label>
-          <label class="field-wide">{{ tr('Numéro et nom de rue', 'Street address', 'رقم واسم الشارع') }} <span>*</span><input v-model.trim="checkoutForm.address" required minlength="3" title="Entrez au moins 3 caractères" autocomplete="address-line1" /></label>
+          <label class="field-wide">{{ tr('Adresse', 'Street address', 'رقم واسم الشارع') }} <span>*</span><input v-model.trim="checkoutForm.address" required minlength="3" title="Entrez au moins 3 caractères" autocomplete="address-line1" /></label>
           <label>{{ tr('Téléphone', 'Phone', 'الهاتف') }} <span>*</span>
             <div class="phone-field">
               <span class="phone-prefix">+216</span>
@@ -1563,7 +1574,7 @@ onBeforeUnmount(() => {
     </section>
   </main>
 
-  <AccountPage v-if="isAccountPage" :supabase="supabase" :categories="cats" :product-content="productDetails" :product-ratings="productRatings" :catalog-seed="catalogSeedItems" :composants-fix="productDetails[8].content.fr.composants" :deleted-product-ids="deletedProductIds" @home="goHome" @catalog-changed="handleCatalogChanged" />
+  <AccountPage v-if="isAccountPage" :supabase="supabase" :categories="cats" :product-content="productDetails" :product-ratings="productRatings" :catalog-seed="catalogSeedItems" :image-overrides="catalogImageOverrides" :composants-fix="productDetails[8].content.fr.composants" :deleted-product-ids="deletedProductIds" @home="goHome" @catalog-changed="handleCatalogChanged" />
 
   <footer v-if="!isProductPage && !isCheckout && !isAccountPage" id="contact">
     <div class="fg">

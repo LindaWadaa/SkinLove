@@ -7,6 +7,7 @@ const props = defineProps({
   productContent: { type: Object, default: () => ({}) },
   productRatings: { type: Object, default: () => ({}) },
   catalogSeed: { type: Array, default: () => [] },
+  imageOverrides: { type: Object, default: () => ({}) },
   composantsFix: { type: Array, default: () => [] },
   deletedProductIds: { type: Object, default: null },
 })
@@ -130,7 +131,10 @@ const loadAdminData = async () => {
       emit('catalog-changed')
     }
   }
-  adminProducts.value = productResult.data || []
+  adminProducts.value = (productResult.data || []).map((product) => {
+    const override = props.imageOverrides[Number(product.id)]
+    return override ? { ...product, image_url: override.img, gallery_urls: override.gallery } : product
+  })
   promotions.value = promotionResult.data || []
   orders.value = orderResult.data || []
 }
