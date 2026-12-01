@@ -103,7 +103,7 @@ const loadAdminData = async () => {
       description: item.desc,
       details: item.details || { indications: item.desc },
       price_tnd: Number(item.price),
-      compare_at_tnd: null,
+      compare_at_tnd: item.compareAt ?? null,
       image_url: item.img,
       gallery_urls: [],
       category_ids: item.categoryIds || ['accessoires'],

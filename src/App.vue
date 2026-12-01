@@ -707,10 +707,14 @@ const productDetails = {
 const catalogImageOverrides = {
   10: { img: '/nouv.png', gallery: ['/nouv.png', '/skincare1.png'] },
 }
+const catalogPromoOverrides = {
+  22: { compareAt: 163, categoryIds: ['packs', 'promotions'] },
+}
 const catalogSeedItems = cats.value.flatMap((category) =>
   (category.items || []).filter((item) => item.img).map((item) => ({
     ...item,
-    categoryIds: [category.id],
+    categoryIds: catalogPromoOverrides[Number(item.id)]?.categoryIds || [category.id],
+    compareAt: catalogPromoOverrides[Number(item.id)]?.compareAt ?? item.compareAt,
     details: productDetails[item.id]?.content?.fr || { indications: item.desc },
   })),
 )
@@ -844,7 +848,7 @@ const arabicProductContent = {
     directions: 'ضع المستحضرات داخل الحقيبة بعد كل استخدام.',
   },
 }
-const products = computed(() => all.value.filter((product) => product.img || featuredProducts.some((featured) => featured.id === product.id)).map((product) => {
+const products = computed(() => [...new Map(all.value.filter((product) => product.img || featuredProducts.some((featured) => featured.id === product.id)).map((product) => [product.id, product])).values()].map((product) => {
   const saleExpired = product.off && clockNow.value >= promotionEndsAt
   const current = saleExpired
     ? { ...product, price: Math.round(product.price / (1 - product.off / 100)), off: undefined, compareAt: null }
@@ -878,8 +882,12 @@ const refreshCatalog = async () => {
   if (!data?.length) return
   const dbProducts = data.map((row) => {
     const price = Number(row.price_tnd)
-    const compareAt = row.compare_at_tnd == null ? null : Number(row.compare_at_tnd)
-    const categoryIds = [...new Set((row.category_ids || []).map((id) => id === 'soin-anti-chute' ? 'routine-brillance' : id))]
+    const promo = catalogPromoOverrides[Number(row.id)]
+    const compareAt = promo?.compareAt ?? (row.compare_at_tnd == null ? null : Number(row.compare_at_tnd))
+    const categoryIds = [...new Set([
+      ...(row.category_ids || []).map((id) => id === 'soin-anti-chute' ? 'routine-brillance' : id),
+      ...(promo?.categoryIds || []),
+    ])]
     if (Number(row.id) === 17 && !categoryIds.includes('routine-brillance')) categoryIds.push('routine-brillance')
     return {
       id: Number(row.id),
@@ -1536,7 +1544,7 @@ onBeforeUnmount(() => {
         <h1>{{ isEditedName(currentProduct) ? productName(currentProduct) : (currentLocalizedContent?.title || currentProduct.title || productName(currentProduct)) }}</h1>
         <div class="card-rating"><span class="rating-stars" :aria-label="`${Number(productRating(currentProduct).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(currentProduct).average_rating) }}</span></div>
         <div v-if="contentField('indications')" class="product-description">
-          <strong>{{ tr('INDICATIONS', 'INDICATIONS', 'دواعي الاستعمال') }}</strong>
+          <strong>{{ tr('INDICATIONS', 'INDICATIONS', 'دواعي الاستعمال') }}</strong><br />
           <ul v-if="indicationLines(contentField('indications')).length > 1" class="indications-list">
             <li v-for="(line, index) in indicationLines(contentField('indications'))" :key="index">{{ line }}</li>
           </ul>
