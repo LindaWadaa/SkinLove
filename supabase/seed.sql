@@ -15,6 +15,7 @@ values
   (12, 'pack-hair-care-4-produits', 'Pack Hair care — 4 produits', '4 soins capillaires avec un chouchou et un dermaroller offerts. Livraison gratuite.', 84.7, 121, '/55.png', array['/55.png','/1.png'], array['packs','nouveautes'], true, true),
   (13, 'pack-routine-cheveux-essentiel-3-produits', 'Pack routine cheveux essentiel — 3 produits', 'Shampooing brillance, masque brillance et sérum brillance pour nettoyer, nourrir et faire briller les cheveux.', 60.8, 76, '/image.png', array['/image.png','/Gemini_Generated_Image_vh1z25vh1z25vh1z.jpg'], array['packs','nouveautes'], false, true),
   (20, 'pack-routine-eclaircissante', 'Pack routine éclaircissante', 'Pack combinant Nova Glow — Sérum anti-taches, Nova Pamplemousse — Mousse nettoyante visage et Nova Radiance — Crème correctrice anti-taches.', 155, null, '/skincare.png', '{}', array['packs'], false, true),
+  (22, 'pack-glow', 'Pack Glow', 'Une routine complète conçue pour nettoyer la peau, améliorer l’apparence des taches pigmentaires, unifier le teint et apporter hydratation et éclat à la peau.', 146.7, 163, '/pack3.png', array['/pack3.png'], array['packs','promotions'], false, true),
   (21, 'skinlove-lait-corps-illuminateur', 'SKINLOVE – LAIT CORPS ILLUMINATEUR', 'Hydratant • Unifiant • Au collagène — lait corps pour une peau douce, souple et lumineuse.', 35, null, '/laiitt.png', '{}', array['routine-coup-eclat'], false, true),
   (101, 'chouchou', 'Chouchou', 'Chouchou doux pour attacher les cheveux sans les abîmer.', 5, null, '/chouchous.png', '{}', array['accessoires'], false, true),
   (102, 'brosse', 'Brosse', 'Brosse pour démêler les cheveux et faciliter le coiffage.', 10, null, '/brosse.png', '{}', array['accessoires'], false, true),
@@ -65,8 +66,15 @@ set details = jsonb_build_object(
 where id = 21;
 
 update public.products
+set details = jsonb_build_object(
+  'indications', 'Une routine complète conçue pour nettoyer la peau, améliorer l’apparence des taches pigmentaires, unifier le teint et apporter hydratation et éclat à la peau.',
+  'directions', E'Mousse nettoyante : Appliquer sur le visage humide, masser délicatement puis rincer à l’eau.\nSérum Booster : Appliquer quelques gouttes sur le visage propre et sec, matin et/ou soir.\nÉcran solaire anti-taches SPF50+ : Appliquer généreusement chaque matin en dernière étape de la routine. Renouveler l’application toutes les deux heures en cas d’exposition au soleil.'
+)
+where id = 22;
+
+update public.products
 set sale_ends_at = '2027-01-01 23:59:00+01'
-where id in (10, 12, 13);
+where id in (10, 12, 13, 22);
 
 select setval(pg_get_serial_sequence('public.order_items', 'id'),
   coalesce((select max(id) from public.order_items), 0) + 1, false);

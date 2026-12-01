@@ -79,6 +79,7 @@ const cats = ref([
     { id: 12, name: 'Pack Hair care — 4 produits', price: 84.7, off: 30, freeShipping: true, desc: '4 soins capillaires avec un chouchou et un dermaroller offerts. Livraison gratuite.', img: '/55.png', gallery: ['/55.png', '/1.png'] },
     { id: 13, name: 'Pack routine cheveux essentiel — 3 produits', price: 60.8, off: 20, desc: 'Shampooing brillance, masque brillance et sérum brillance pour nettoyer, nourrir et faire briller les cheveux.', img: '/image.png', gallery: ['/image.png', '/Gemini_Generated_Image_vh1z25vh1z25vh1z.jpg'] },
     { id: 20, name: 'Pack routine éclaircissante', price: 155, desc: 'Pack combinant Nova Glow — Sérum anti-taches, Nova Pamplemousse — Mousse nettoyante visage et Nova Radiance — Crème correctrice anti-taches.', img: '/skincare.png' },
+    { id: 22, name: 'Pack Glow', price: 146.7, off: 10, desc: 'Une routine complète conçue pour nettoyer la peau, améliorer l’apparence des taches pigmentaires, unifier le teint et apporter hydratation et éclat à la peau.', img: '/pack3.png', gallery: ['/pack3.png'] },
   ] },
   { id: 'routine-brillance', title: 'Routine capillaire', productIds: [16, 17, 18, 19] },
   {
@@ -93,6 +94,8 @@ const cats = ref([
   },
   { id: 'promotions', title: 'Promotions' },
 ])
+const seedProductNames = Object.fromEntries(cats.value.flatMap((category) => (category.items || []).map((item) => [Number(item.id), item.name])))
+const isEditedName = (product) => Boolean(product?.name && seedProductNames[Number(product.id)] && seedProductNames[Number(product.id)] !== product.name)
 
 const openCategories = ref(new Set())
 const toggleCategory = (categoryId) => {
@@ -164,8 +167,9 @@ const localizedProductNames = {
     5: 'Nova Grapefruit — Facial Cleansing Foam', 6: 'Nova Radiance — Corrective Anti-Dark Spot Cream', 8: 'Anti-Dark Spot Sunscreen SPF 50+',
     10: 'Skincare Pack', 11: 'Anti-Blemish Routine', 12: 'Hair Care Pack — 4 Products', 13: 'Essential Hair Care Routine — 3 Products',
     16: 'Shine Shampoo', 17: 'Anti-Hair Loss Lotion', 18: 'Shine Hair Mask', 19: 'Shine Hair Serum',
-     20: 'Brightening Routine Pack',
-     21: 'SKINLOVE – Illuminating Body Milk',
+      20: 'Brightening Routine Pack',
+      21: 'SKINLOVE – Illuminating Body Milk',
+      22: 'Glow Pack',
       101: 'Scrunchie', 102: 'Hair Brush', 103: 'Derma Roller', 104: 'Hair Clip', 105: 'Toiletry Bag',
    },
   ar: {
@@ -173,12 +177,13 @@ const localizedProductNames = {
     5: 'نوفا جريب فروت — رغوة تنظيف الوجه', 6: 'نوفا راديانس — كريم مصحح للبقع الداكنة', 8: 'واقي شمس مضاد للبقع SPF 50+',
     10: 'باقة العناية بالبشرة', 11: 'روتين مضاد للشوائب', 12: 'باقة العناية بالشعر — 4 منتجات', 13: 'باقة العناية الأساسية بالشعر — 3 منتجات',
     16: 'شامبو اللمعان', 17: 'مستحضر مضاد لتساقط الشعر', 18: 'قناع لمعان الشعر', 19: 'سيروم لمعان الشعر',
-     20: 'باقة روتين التفتيح',
-     21: 'سكين لوف — حليب الجسم المضيء',
+      20: 'باقة روتين التفتيح',
+      21: 'سكين لوف — حليب الجسم المضيء',
+      22: 'باقة الغلو',
       101: 'ربطة شعر', 102: 'فرشاة شعر', 103: 'أسطوانة ديرما', 104: 'مشبك شعر', 105: 'حقيبة أدوات',
    },
 }
-const productName = (product) => localizedProductNames[siteLanguage.value]?.[product.id] || product.name
+const productName = (product) => isEditedName(product) ? product.name : localizedProductNames[siteLanguage.value]?.[product.id] || product.name
 const localizedDescriptions = {
   en: {
     2: 'Hydrates and plumps the lips with a glossy finish.', 3: 'Two masks for refreshed and soothed skin.', 4: 'Instant freshness and lightweight hydration.',
@@ -683,6 +688,21 @@ const productDetails = {
       },
     },
   },
+  22: {
+    title: 'Pack Glow',
+    content: {
+      fr: {
+        title: 'Pack Glow',
+        indications: 'Une routine complète conçue pour nettoyer la peau, améliorer l’apparence des taches pigmentaires, unifier le teint et apporter hydratation et éclat à la peau.',
+        directions: 'Mousse nettoyante : Appliquer sur le visage humide, masser délicatement puis rincer à l’eau.\nSérum Booster : Appliquer quelques gouttes sur le visage propre et sec, matin et/ou soir.\nÉcran solaire anti-taches SPF50+ : Appliquer généreusement chaque matin en dernière étape de la routine. Renouveler l’application toutes les deux heures en cas d’exposition au soleil.',
+      },
+      en: {
+        title: 'Glow Pack',
+        indications: 'A complete routine designed to cleanse the skin, improve the appearance of pigmentation spots, even out the complexion and bring hydration and radiance to the skin.',
+        directions: 'Cleansing foam: Apply to a damp face, massage gently then rinse with water.\nBooster Serum: Apply a few drops to clean, dry skin, morning and/or evening.\nAnti-dark spot sunscreen SPF50+: Apply generously every morning as the last step of the routine. Reapply every two hours when exposed to the sun.',
+      },
+    },
+  },
 }
 const catalogImageOverrides = {
   10: { img: '/nouv.png', gallery: ['/nouv.png', '/skincare1.png'] },
@@ -827,9 +847,10 @@ const arabicProductContent = {
 const products = computed(() => all.value.filter((product) => product.img || featuredProducts.some((featured) => featured.id === product.id)).map((product) => {
   const saleExpired = product.off && clockNow.value >= promotionEndsAt
   const current = saleExpired
-    ? { ...product, price: Math.round(product.price / (1 - product.off / 100)), off: undefined }
+    ? { ...product, price: Math.round(product.price / (1 - product.off / 100)), off: undefined, compareAt: null }
     : product
-  return { ...current, slug: slugify(product.name), displayName: productName(current), categoryIds: current.categoryIds || [], ...productDetails[current.id] }
+  const oldPrice = current.off ? Math.round(current.price / (1 - current.off / 100)) : null
+  return { ...current, slug: slugify(product.name), displayName: productName(current), categoryIds: current.categoryIds || [], ...productDetails[current.id], compareAt: current.compareAt ?? oldPrice }
 }))
 const promotionCountdown = computed(() => {
   const secondsLeft = Math.max(0, Math.floor((promotionEndsAt - clockNow.value) / 1000))
@@ -866,6 +887,7 @@ const refreshCatalog = async () => {
       desc: row.description,
       price,
       off: compareAt && compareAt > price ? Math.round((1 - price / compareAt) * 100) : undefined,
+      compareAt: compareAt && compareAt > price ? compareAt : null,
       img: catalogImageOverrides[Number(row.id)]?.img || row.image_url,
       gallery: catalogImageOverrides[Number(row.id)]?.gallery || (row.gallery_urls?.length ? row.gallery_urls : null),
       freeShipping: row.free_shipping,
@@ -1028,7 +1050,7 @@ const detailTab = ref('usage')
 const accessoryIds = new Set([101, 102, 103, 104, 105])
 const isAccessoryProduct = computed(() => accessoryIds.has(currentProduct.value?.id) || Boolean(currentProduct.value?.categoryIds?.includes('accessoires')))
 watch(isAccessoryProduct, (accessory) => { detailTab.value = accessory ? 'precautions' : 'usage' }, { immediate: true })
-const packIds = new Set([10, 11, 12, 13, 20])
+const packIds = new Set([10, 11, 12, 13, 20, 22])
 const isPackProduct = computed(() => packIds.has(currentProduct.value?.id))
 watch(isPackProduct, (pack) => { if (pack && detailTab.value === 'composition') detailTab.value = 'usage' })
 const productGalleryPhoto = computed(() => currentProduct.value?.gallery?.[productGalleryIndex.value] || currentProduct.value?.gallery?.[0])
@@ -1511,7 +1533,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="product-info">
         <span class="up">SkinLove Cosmetic</span>
-        <h1>{{ currentLocalizedContent?.title || currentProduct.title || productName(currentProduct) }}</h1>
+        <h1>{{ isEditedName(currentProduct) ? productName(currentProduct) : (currentLocalizedContent?.title || currentProduct.title || productName(currentProduct)) }}</h1>
         <div class="card-rating"><span class="rating-stars" :aria-label="`${Number(productRating(currentProduct).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(currentProduct).average_rating) }}</span></div>
         <div v-if="contentField('indications')" class="product-description">
           <strong>{{ tr('INDICATIONS', 'INDICATIONS', 'دواعي الاستعمال') }}</strong>
@@ -1521,7 +1543,10 @@ onBeforeUnmount(() => {
           <template v-else>{{ contentField('indications') }}</template>
         </div>
         <p v-else class="product-description">{{ productDescription(currentProduct) }}</p>
-        <strong class="product-price">{{ formatDT(currentProduct.price) }}</strong>
+        <div class="product-price-row">
+          <strong class="product-price">{{ formatDT(currentProduct.price) }}</strong>
+          <s v-if="currentProduct.compareAt" class="product-old-price">{{ formatDT(currentProduct.compareAt) }}</s>
+        </div>
         <div class="product-buy-controls">
           <div class="quantity-control" aria-label="Quantité">
             <button aria-label="Diminuer la quantité" :disabled="productQty <= 1" @click="productQty = Math.max(1, productQty - 1)">−</button>
