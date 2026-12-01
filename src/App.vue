@@ -990,6 +990,7 @@ const contentField = (field) => {
   if (currentProduct.value?.id === 8 && field === 'composants') return productDetails[8].content.fr.composants
   return currentLocalizedContent.value?.[field] || currentProduct.value?.content?.fr?.[field] || currentProduct.value?.[field] || ''
 }
+const indicationLines = (value) => String(value || '').split('\n').map((line) => line.trim().replace(/^\.\s*/, '').replace(/\.$/, '')).filter(Boolean)
 const composantsList = computed(() => {
   const value = contentField('composants') || currentProduct.value?.composition
   const items = Array.isArray(value) ? value : value ? [String(value)] : [tr('La composition détaillée sera bientôt disponible.', 'Detailed ingredients will be available soon.', 'ستتوفر قائمة المكونات التفصيلية قريبًا.')]
@@ -1512,7 +1513,13 @@ onBeforeUnmount(() => {
         <span class="up">SkinLove Cosmetic</span>
         <h1>{{ currentLocalizedContent?.title || currentProduct.title || productName(currentProduct) }}</h1>
         <div class="card-rating"><span class="rating-stars" :aria-label="`${Number(productRating(currentProduct).average_rating).toFixed(1)} / 5`">{{ starsFor(productRating(currentProduct).average_rating) }}</span></div>
-        <p v-if="contentField('indications')" class="product-description"><strong>{{ tr('INDICATIONS', 'INDICATIONS', 'دواعي الاستعمال') }}</strong><br />{{ contentField('indications') }}</p>
+        <div v-if="contentField('indications')" class="product-description">
+          <strong>{{ tr('INDICATIONS', 'INDICATIONS', 'دواعي الاستعمال') }}</strong>
+          <ul v-if="indicationLines(contentField('indications')).length > 1" class="indications-list">
+            <li v-for="(line, index) in indicationLines(contentField('indications'))" :key="index">{{ line }}</li>
+          </ul>
+          <template v-else>{{ contentField('indications') }}</template>
+        </div>
         <p v-else class="product-description">{{ productDescription(currentProduct) }}</p>
         <strong class="product-price">{{ formatDT(currentProduct.price) }}</strong>
         <div class="product-buy-controls">
