@@ -7,6 +7,7 @@ import { supabase } from './lib/supabase'
 const web3FormsAccessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '6c168564-e5ee-44b6-9e16-ad8001321ddb'
 
 const heroVideoEl = ref(null)
+const heroVideoMount = ref(null)
 const heroVideoPlaying = ref(false)
 const heroVideoTime = ref(0)
 const heroTitles = computed(() => ({
@@ -16,6 +17,9 @@ const heroTitles = computed(() => ({
 const updateHeroVideoTime = () => {
   heroVideoTime.value = heroVideoEl.value?.currentTime || 0
 }
+const resetHeroVideoTime = () => { heroVideoTime.value = 0 }
+const onHeroVideoPlaying = () => { heroVideoPlaying.value = true }
+const onHeroVideoPause = () => { heroVideoPlaying.value = false }
 let heroVideoRetries = 0
 let heroVideoRetryTimer = null
 
@@ -31,9 +35,26 @@ const playHeroVideo = () => {
       if (heroVideoRetries >= 12) return
       heroVideoRetries += 1
       window.clearTimeout(heroVideoRetryTimer)
-      heroVideoRetryTimer = window.setTimeout(playHeroVideo, 250)
+      heroVideoRetryTimer = window.setTimeout(playHeroVideo, 120)
     })
   }
+}
+
+const mountHeroVideo = () => {
+  const video = heroVideoEl.value
+  if (!video || !heroVideoMount.value || video.parentElement === heroVideoMount.value) return
+  heroVideoMount.value.appendChild(video)
+  video.style.removeProperty('display')
+  video.muted = true
+  playHeroVideo()
+  if (!video.paused) onHeroVideoPlaying()
+}
+
+const parkHeroVideo = () => {
+  const video = heroVideoEl.value
+  if (!video) return
+  document.body.appendChild(video)
+  video.style.display = 'none'
 }
 
 const cfg = {
@@ -1271,7 +1292,8 @@ const observeAnimatedElements = () =>
 
 watch([isProductPage, isCheckout, isAccountPage], () => {
   notificationOpen.value = false
-  nextTick(observeAnimatedElements)
+  if (isProductPage.value || isCheckout.value || isAccountPage.value) parkHeroVideo()
+  else nextTick(() => { mountHeroVideo(); observeAnimatedElements() })
 })
 
 const onScroll = () => {
@@ -1281,7 +1303,18 @@ const onScroll = () => {
 }
 
 onMounted(() => {
-  playHeroVideo()
+  const video = document.getElementById('hero-video')
+  if (video) {
+    heroVideoEl.value = video
+    video.addEventListener('loadeddata', playHeroVideo)
+    video.addEventListener('canplay', playHeroVideo)
+    video.addEventListener('timeupdate', updateHeroVideoTime)
+    video.addEventListener('seeked', updateHeroVideoTime)
+    video.addEventListener('ended', resetHeroVideoTime)
+    video.addEventListener('playing', onHeroVideoPlaying)
+    video.addEventListener('pause', onHeroVideoPause)
+    mountHeroVideo()
+  }
   window.addEventListener('touchstart', playHeroVideo, { passive: true })
   window.addEventListener('click', playHeroVideo)
   document.addEventListener('visibilitychange', playHeroVideo)
@@ -1310,6 +1343,15 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.clearTimeout(heroVideoRetryTimer)
+  const video = heroVideoEl.value
+  video?.removeEventListener('loadeddata', playHeroVideo)
+  video?.removeEventListener('canplay', playHeroVideo)
+  video?.removeEventListener('timeupdate', updateHeroVideoTime)
+  video?.removeEventListener('seeked', updateHeroVideoTime)
+  video?.removeEventListener('ended', resetHeroVideoTime)
+  video?.removeEventListener('playing', onHeroVideoPlaying)
+  video?.removeEventListener('pause', onHeroVideoPause)
+  parkHeroVideo()
   window.removeEventListener('touchstart', playHeroVideo)
   window.removeEventListener('click', playHeroVideo)
   document.removeEventListener('visibilitychange', playHeroVideo)
@@ -1407,7 +1449,7 @@ onBeforeUnmount(() => {
   </section>
   <div v-else>
   <section id="top" class="hero">
-    <video v-if="cfg.heroVideo" ref="heroVideoEl" :src="cfg.heroVideo" autoplay muted loop playsinline webkit-playsinline x5-playsinline preload="auto" disablepictureinpicture @loadeddata="playHeroVideo" @canplay="playHeroVideo" @timeupdate="updateHeroVideoTime" @seeked="updateHeroVideoTime" @ended="heroVideoTime = 0" @playing="heroVideoPlaying = true" @pause="heroVideoPlaying = false" />
+    <div v-if="cfg.heroVideo" ref="heroVideoMount" class="hero-video-mount"></div>
     <div v-if="cfg.heroVideo && !heroVideoPlaying" class="hero-video-cover" @pointerdown="playHeroVideo" @click="playHeroVideo"></div>
     <div class="hin">
       <h1 class="hero-titles">
