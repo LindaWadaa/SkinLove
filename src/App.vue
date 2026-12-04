@@ -1061,10 +1061,12 @@ const isAccountPage = ref(isAccountRoute())
 const authUser = ref(null)
 const authProfile = ref(null)
 let authSubscription
-const checkoutForm = reactive({ firstName: '', lastName: '', address: '', city: '', phone: '', email: '' })
+const checkoutForm = reactive({ firstName: '', lastName: '', address: '', city: '', phone: '', promoCode: '' })
+const validPromoCodes = ['Rou10', 'Ghoufran10']
 const tunisianCities = ['Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan', 'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'La Manouba', 'Médenine', 'Monastir', 'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan']
 const cityOpen = ref(false)
 const cityError = ref(false)
+const promoError = ref(false)
 const sendingOrder = ref(false)
 const orderSuccess = ref(false)
 const orderError = ref('')
@@ -1131,6 +1133,12 @@ const submitCheckout = async () => {
     orderError.value = tr('Veuillez saisir une adresse complète (au moins 3 caractères).', 'Please enter a complete address (at least 3 characters).', 'يرجى إدخال عنوان كامل (3 أحرف على الأقل).')
     return
   }
+  const promoCode = checkoutForm.promoCode.trim()
+  if (promoCode && !validPromoCodes.some((code) => code.toLowerCase() === promoCode.toLowerCase())) {
+    promoError.value = true
+    return
+  }
+  promoError.value = false
   sendingOrder.value = true
   orderError.value = ''
   const templateParams = {
@@ -1154,7 +1162,11 @@ const submitCheckout = async () => {
       'Paiement à la livraison',
     ].join('\n'),
   }
-  if (checkoutForm.email || authUser.value?.email) templateParams.email = checkoutForm.email || authUser.value.email
+  if (authUser.value?.email) templateParams.email = authUser.value.email
+  if (promoCode) {
+    templateParams.promo_code = promoCode
+    templateParams.message += `\nCode promo : ${promoCode}`
+  }
   let savedToAccount = false
   try {
     if (supabase && authUser.value && cart.value.every((item) => catalogProductIds.value.has(item.id))) {
@@ -1544,7 +1556,10 @@ onBeforeUnmount(() => {
               <input v-model.trim="checkoutForm.phone" required type="tel" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" title="Entrez exactement 8 chiffres" autocomplete="tel-national" />
             </div>
           </label>
-          <label>{{ tr('E-mail', 'Email', 'البريد الإلكتروني') }} <small>({{ tr('facultatif', 'optional', 'اختياري') }})</small><input v-model.trim="checkoutForm.email" type="email" autocomplete="email" /></label>
+          <label>{{ tr('Code promo', 'Promo code', 'رمز الخصم') }} <small>({{ tr('facultatif', 'optional', 'اختياري') }})</small>
+            <input v-model.trim="checkoutForm.promoCode" autocomplete="off" @input="promoError = false" />
+            <small v-if="promoError" class="promo-error">{{ tr("Ce code promo n'est pas correct.", 'This promo code is not correct.', 'رمز الخصم غير صحيح.') }}</small>
+          </label>
         </div>
       </section>
       <aside class="order-panel">

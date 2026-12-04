@@ -306,6 +306,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
 .checkout-fields label { display: flex; min-width: 0; flex-direction: column; gap: 8px; font-size: .9rem; font-weight: 500; }
 .checkout-fields label span { color: #b00020; }
 .checkout-fields label small { display: inline; color: #777; font-size: .82rem; font-weight: 400; }
+.checkout-fields label small.promo-error { color: #b00020; font-weight: 500; }
 .checkout-fields input { width: 100%; min-height: 48px; padding: 11px 12px; border: 1px solid #cfcfcf; border-radius: 0; background: #fff; color: #111; font: inherit; }
 .checkout-fields input:focus { outline: 2px solid #111; outline-offset: 1px; }
 .checkout-fields input[readonly] { background: #f6f6f6; }
